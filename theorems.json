@@ -1104,6 +1104,88 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.MessageOpcode",
+      "name": "Contract.Evm.MessageOpcode.decodes_at_pc",
+      "contract": "Bind the CALL or STATICCALL at the actual program counter and stack to its admission and scheduler.",
+      "expectedStatement": "∀ (code : List.{0} UInt8)\n  (schedule : Contract.Evm.MessageOpcode.Child → Contract.Evm.MessageCall.Exit Contract.Evm.MessageOpcode.Accounts)\n  (ctx : Contract.Evm.MessageOpcode.Context) (p : Contract.Evm.MessageOpcode.Parent) (op : UInt8),\n  Eq.{1} (getElem?.{0, 0, 0} code p.machine.pc) (some.{0} op) →\n    Eq.{1} op 241 ∨ Eq.{1} op 250 →\n      LE.le.{0} (List.length.{0} p.machine.stack) 1024 →\n        ∀ (a : Contract.Evm.MessageOpcode.Arguments),\n          Eq.{1} (Contract.Evm.MessageOpcode.decode op p.machine.stack) (some.{0} a) →\n            Eq.{1} (Contract.Evm.MessageOpcode.step code schedule ctx p)\n              (Contract.Evm.MessageOpcode.invoke schedule ctx p a)",
+      "kernelStatementSha256": "0d55eeb34d3319dc00df2c3f2e3ceeeabf24df97baaf471e6bb940a754bd6bf0",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageOpcode",
+      "name": "Contract.Evm.MessageOpcode.reverted",
+      "contract": "Resume the calling machine on child revert from the post-warming snapshot and bounded remaining gas.",
+      "expectedStatement": "∀ (schedule : Contract.Evm.MessageOpcode.Child → Contract.Evm.MessageCall.Exit Contract.Evm.MessageOpcode.Accounts)\n  (ctx : Contract.Evm.MessageOpcode.Context) (p : Contract.Evm.MessageOpcode.Parent)\n  (a : Contract.Evm.MessageOpcode.Arguments) (b : Contract.Evm.MessageCall.Budget),\n  Eq.{1} (Contract.Evm.MessageOpcode.admission ctx p a) (Contract.Evm.MessageCall.Admission.entered b) →\n    ∀ (bytes : List.{0} UInt8) (left : Nat),\n      Eq.{1} (schedule (Contract.Evm.MessageOpcode.child ctx p a b))\n          (Contract.Evm.MessageCall.Exit.reverted bytes left) →\n        LE.le.{0} left b.entered →\n          Eq.{1} (Contract.Evm.MessageOpcode.invoke schedule ctx p a)\n            (Contract.Evm.MessageOpcode.Outcome.next\n              (Contract.Evm.MessageOpcode.finish p a\n                { success := false, state := p.accounts.touch a.target, returnData := bytes,\n                  gas := HAdd.hAdd.{0, 0, 0} b.retained left }))",
+      "kernelStatementSha256": "77cca30088fc23d4090343bd6fe6109a89bcf5f3937a5035385283a47d1dd8e4",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageOpcode",
+      "name": "Contract.Evm.MessageOpcode.post_failure",
+      "contract": "Restore storage and transaction effects while retaining target warmth and a failed CALL result.",
+      "expectedStatement": "∀ (p : Contract.Evm.MessageOpcode.Parent) (a : Contract.Evm.MessageOpcode.Arguments) (bytes : List.{0} UInt8)\n  (gas : Nat),\n  have after :=\n    Contract.Evm.MessageOpcode.finish p a\n      { success := false, state := p.accounts.touch a.target, returnData := bytes, gas := gas };\n  Eq.{1} after.machine.pc (HAdd.hAdd.{0, 0, 0} p.machine.pc 1) ∧\n    Eq.{1} after.machine.stack (List.cons.{0} 0 a.rest) ∧\n      Eq.{1} after.accounts.world p.accounts.world ∧\n        Eq.{1} after.accounts.tx p.accounts.tx ∧\n          Eq.{1} (after.accounts.warm a.target) true ∧\n            Eq.{1} after.remaining gas ∧\n              Eq.{1} after.returnData bytes ∧\n                Eq.{1}\n                  (after.machine.memory.read (BitVec.toNat a.ranges.outputOffset)\n                    (min.{0} (BitVec.toNat a.ranges.outputSize) (List.length.{0} bytes)))\n                  (List.take.{0} (BitVec.toNat a.ranges.outputSize) bytes)",
+      "kernelStatementSha256": "ccba4607a2135678b00b1c30d48161a6e52b1d823543c10cfa60ba61dfd42854",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.InstalledMessage",
+      "name": "Contract.Evm.MessageOpcode.project_installed",
+      "contract": "Project the installed child interpreter onto the checked per-frame message semantics.",
+      "expectedStatement": "∀ (m : Contract.Evm.MessageOpcode.Child) (fuel : Nat) (budget : Contract.Evm.MessageCall.Budget),\n  Eq.{1} (Contract.Evm.MessageOpcode.precompile m.target) false →\n    Eq.{1} m.gas budget.entered →\n      Eq.{1}\n        (Except.map.{0, 0, 0} Contract.Evm.MessageOpcode.project\n          (Contract.Evm.MessageCall.resume m.entry budget (Contract.Evm.MessageOpcode.runInstalled fuel m)))\n        (Contract.Evm.MessageCall.execute m.entry.snapshot m.context m.input m.isStatic fuel budget)",
+      "kernelStatementSha256": "6d53726e593a828229bed286cb229527670ca684d692e1bc0e482a31fd899951",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.InstalledMessage",
+      "name": "Contract.Evm.MessageOpcode.invoke_installed_failed",
+      "contract": "Derive restored world and transaction state after an actual installed child fails.",
+      "expectedStatement": "∀ (ctx : Contract.Evm.MessageOpcode.Context) (p : Contract.Evm.MessageOpcode.Parent)\n  (a : Contract.Evm.MessageOpcode.Arguments) (fuel : Nat) (b : Contract.Evm.MessageCall.Budget),\n  Eq.{1} (Contract.Evm.MessageOpcode.admission ctx p a) (Contract.Evm.MessageCall.Admission.entered b) →\n    Eq.{1} (Contract.Evm.MessageOpcode.precompile a.target) false →\n      ∀ (next : Contract.Evm.MessageCall.Resume Contract.Evm.MessageCall.Snapshot),\n        Eq.{1} next.success false →\n          Eq.{1}\n              (Contract.Evm.MessageCall.execute p.accounts.snapshot (Contract.Evm.MessageOpcode.child ctx p a b).context\n                (Contract.Evm.MessageOpcode.child ctx p a b).input (ctx.isStatic || a.isStatic) fuel b)\n              (Except.ok.{0, 0} next) →\n            Eq.{1} (Contract.Evm.MessageOpcode.invoke (Contract.Evm.MessageOpcode.runInstalled fuel) ctx p a)\n              (Contract.Evm.MessageOpcode.Outcome.next\n                (Contract.Evm.MessageOpcode.finish p a\n                  { success := false, state := p.accounts.touch a.target, returnData := next.returnData,\n                    gas := next.gas }))",
+      "kernelStatementSha256": "af2b72bfa17abbf9d378031c814194a0da89f9369edc9989aed73a97b296e8fb",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageExecution",
+      "name": "Contract.Evm.MessageOpcode.empty_fuel",
+      "contract": "Separate empty checker fuel from EVM exceptional halt at every recursive parent state.",
+      "expectedStatement": "∀ (i : Contract.Evm.MessageOpcode.Invocation) (p : Contract.Evm.MessageOpcode.Parent),\n  Eq.{1} (Contract.Evm.MessageOpcode.runMessages 0 i p) Contract.Evm.MessageCall.Exit.exhausted",
+      "kernelStatementSha256": "8548cc757d3622eb5a540963a097537f40a8bfa593724afca06e4dce6ef89029",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageExecution",
+      "name": "Contract.Evm.MessageOpcode.returnCopy_overflow",
+      "contract": "Reject RETURNDATACOPY ranges beyond the last child return buffer before copying any bytes.",
+      "expectedStatement": "∀ (machine : Contract.Evm.Machine) (bytes : List.{0} UInt8) (out first size : Contract.Interaction.Word)\n  (rest : List.{0} Contract.Interaction.Word),\n  Eq.{1} machine.stack (List.cons.{0} out (List.cons.{0} first (List.cons.{0} size rest))) →\n    LT.lt.{0} (List.length.{0} bytes) (HAdd.hAdd.{0, 0, 0} (BitVec.toNat first) (BitVec.toNat size)) →\n      Eq.{1} (Contract.Evm.MessageOpcode.copyReturn machine bytes) Contract.Evm.Step.fault",
+      "kernelStatementSha256": "a5e342cc25040174273d3dc52e09a29720196e2af967a3a5ac8835e58e274947",
+      "permittedAxioms": [
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1111,8 +1193,11 @@
     "Contract/Evm/Execution.lean": "2d82e1342e205fb6f7fd03fca98f09760df6d0b11ed0e2a9b5e75c2e903d14d3",
     "Contract/Evm/Frames.lean": "49b18e23730e87e4a92935042ec481ee3e591af8b0b648f799bfc64b6e09ac07",
     "Contract/Evm/Guarded.lean": "13f67ab3c6b989c74dbc0d1000adf6878795e2f5b09e57f312af4083a22a1943",
+    "Contract/Evm/InstalledMessage.lean": "425a566e9e4992091397823406a0482b1bf2eea257c807f3e177adb7e919e81e",
     "Contract/Evm/MessageCall.lean": "8b881c23763840e9bc1b93fd529257a5d47cad9e47ff6550b684bba15c4f657d",
     "Contract/Evm/MessageCallCost.lean": "fe3ff2e225669f78452b1486382795fc8b70a88204fcdd7ed028bd8f7b90c7fc",
+    "Contract/Evm/MessageExecution.lean": "dce7fb0eaf399b6724bab3f44fdace73c3cdfcf9314acf12ce8329cc1c3ff169",
+    "Contract/Evm/MessageOpcode.lean": "197929ae59d46c6c0e109b474a796168c13e6c8189067bed74379f8b3004bc31",
     "Contract/Evm/Projection.lean": "53760a65feb2ba4a60bd3c8b8d994ac64d6cd2032cd0c742682b49aaf56f8526",
     "Contract/Evm/Storage.lean": "e55b8f85104d350c9abb6bcc2401120ea717cf73b7d738dc736dc35f5c9ba789",
     "Contract/Evm/StorageFrames.lean": "cd18fc5fc0b3749d0bbc6c8951bbb6aadd67a117418f155aabd3b6970f39d9c8",
@@ -1298,7 +1383,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "c9a25e05d8a5e10224282c34dda70943f7b7bef6c298cc5ee37f7cccde01af50",
+    "lakefile.lean": "8f823e980ce88ce95acaadfed538a4f82598ed4255b8b5917292f6950f6e4065",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

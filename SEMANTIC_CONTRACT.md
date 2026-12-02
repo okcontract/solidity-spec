@@ -96,8 +96,15 @@ a returning child's state, restore that snapshot on revert or exception, and
 propagate unsupported execution, exhausted proof fuel and invalid gas reports.
 The nested rule lets the caller observe a child's committed effects before the
 caller itself reverts. Its installed-code adapter runs `Stateful.executeCall`
-on the code in the world at the selected address. Opcode dispatch, prelude
-inputs and external-code execution still need their own refinement proofs.
+on the code in the world at the selected address. The CALL and STATICCALL transition in `MessageOpcode.step` decodes the parent stack
+at its current program counter, computes the cold or warm cost and forwards the
+result to an arbitrary child scheduler. Its installed-code interpreter
+`executeMessage` enters the target account and shares committed storage and
+access sets across subsequent calls. It distinguishes exceptional halt, exhausted
+fuel and unsupported opcodes or precompiles. Its starting state assumes an
+admitted transaction after intrinsic gas. Opcode agreement with the full Cancun
+reference and unbounded termination remain open.
+[EIP-211 returndata](https://eips.ethereum.org/EIPS/eip-211) · [EIP-2929 access sets](https://eips.ethereum.org/EIPS/eip-2929)
 [Reference gas calculation](references/execution-specs/src/ethereum/forks/cancun/vm/gas.py) ·
 [Reference CALL](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/system.py)
 
