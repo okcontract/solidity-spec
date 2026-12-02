@@ -17,7 +17,7 @@ lean_lib Contract where
   roots := #[]
   globs := #[
     `Contract.Check.Axioms, `Contract.Check.Declarations, `Contract.Evm.Execution,
-    `Contract.Evm.Frames, `Contract.Evm.Guarded, `Contract.Evm.Projection,
+    `Contract.Evm.Frames, `Contract.Evm.Guarded, `Contract.Evm.MessageCall, `Contract.Evm.Projection,
     `Contract.Evm.Storage, `Contract.Evm.StorageFrames, `Contract.Evm.Subset,
     `Contract.Export.Keccak, `Contract.Interaction.Basic, `Contract.Interaction.Bytes,
     `Contract.Interaction.Calls, `Contract.Interaction.CodeHash, `Contract.Interaction.Creation,

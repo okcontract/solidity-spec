@@ -84,6 +84,20 @@ and final message outcome. Whole-transaction equivalence is outside this profile
 cleared at transaction completion, including failure, never on a successful
 nested return. `transaction_transient_cleared` states the clear operation.
 
+`Contract.Evm.MessageCall` models the Cancun CALL prelude after stack and
+memory-range decoding. The caller supplies the memory expansion cost, account
+warmth, liveness, depth and available balance. A successful quote records the
+parent's reserved gas and the child's allowance including any value stipend.
+The resume rules consume the post-warming, pre-transfer snapshot. They commit
+a returning child's state, restore that snapshot on revert or exception, and
+propagate unsupported execution, exhausted proof fuel and invalid gas reports.
+The nested rule lets the caller observe a child's committed effects before the
+caller itself reverts. Its installed-code adapter runs `Stateful.executeCall`
+on the code in the world at the selected address. Opcode dispatch, prelude
+inputs and external-code execution still need their own refinement proofs.
+[Reference gas calculation](references/execution-specs/src/ethereum/forks/cancun/vm/gas.py) ·
+[Reference CALL](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/system.py)
+
 ## Environment contract
 
 A theorem must quantify over the same explicit, valid context on both sides:

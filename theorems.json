@@ -994,6 +994,93 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.quote_oog",
+      "contract": "Insufficient memory and access gas rejects the Cancun CALL prelude.",
+      "expectedStatement": "∀ (gas memory : Nat) (requested value : Contract.Interaction.Word) (warm alive : Bool),\n  LT.lt.{0} gas (HAdd.hAdd.{0, 0, 0} memory (Contract.Evm.MessageCall.extraCost warm alive value)) →\n    Eq.{1} (Contract.Evm.MessageCall.quote gas memory requested value warm alive) none.{0}",
+      "kernelStatementSha256": "0f176c6eb9afbb14f23dc7b2294239e2de7f62ea4e4a41d5e88ff03e5faeea7c",
+      "permittedAxioms": [
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.gas_bound",
+      "contract": "The retained parent gas and entered child gas including stipend fit the original budget.",
+      "expectedStatement": "∀ (gas memory : Nat) (requested value : Contract.Interaction.Word) (warm alive : Bool)\n  (budget : Contract.Evm.MessageCall.Budget),\n  Eq.{1} (Contract.Evm.MessageCall.quote gas memory requested value warm alive) (some.{0} budget) →\n    LE.le.{0} (HAdd.hAdd.{0, 0, 0} budget.retained budget.entered) gas",
+      "kernelStatementSha256": "f96d8b29c73bf3e4869bf9f74626055c202c8fb4de9d14f715c49c4c90c6192b",
+      "permittedAxioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.skipped_gas",
+      "contract": "A CALL refusal for depth or balance resumes within the original gas budget.",
+      "expectedStatement": "∀ {left : Nat} (gas memory depth balance : Nat) (requested value : Contract.Interaction.Word)\n  (warm alive isStatic : Bool),\n  Eq.{1} (Contract.Evm.MessageCall.admit gas memory depth balance requested value warm alive isStatic)\n      (Contract.Evm.MessageCall.Admission.skipped left) →\n    LE.le.{0} left gas",
+      "kernelStatementSha256": "198ef75f68256797a4f70e31b062abce646a3021eb3ff27676e73f7526af521c",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.resume_refines",
+      "contract": "A completed child cannot return excess gas and a failed child restores the entry snapshot.",
+      "expectedStatement": "∀ {σ : Type} (entry : σ) (budget : Contract.Evm.MessageCall.Budget) (child : Contract.Evm.MessageCall.Exit σ)\n  (next : Contract.Evm.MessageCall.Resume σ),\n  Eq.{1} (Contract.Evm.MessageCall.resume entry budget child) (Except.ok.{0, 0} next) →\n    LE.le.{0} next.gas (HAdd.hAdd.{0, 0, 0} budget.retained budget.entered) ∧\n      (Eq.{1} next.success false → Eq.{1} next.state entry)",
+      "kernelStatementSha256": "f6c2104ffbec33e9ff419528a9d27203aa184944cdf9c9189da26dd4c659e23c",
+      "permittedAxioms": [
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.nested_rollback",
+      "contract": "An enclosing revert restores the outer snapshot after a committed child and its continuation.",
+      "expectedStatement": "∀ {σ : Type} (outer inside child : σ) (a b : Contract.Evm.MessageCall.Budget) (innerBytes outerBytes : List.{0} UInt8)\n  (leftInner leftOuter : Nat),\n  LE.le.{0} leftInner b.entered →\n    LE.le.{0} leftOuter a.entered →\n      ∀ (continuation : Contract.Evm.MessageCall.Resume σ → Contract.Evm.MessageCall.Exit σ),\n        Eq.{1}\n            (continuation\n              { success := true, state := child, returnData := innerBytes,\n                gas := HAdd.hAdd.{0, 0, 0} b.retained leftInner })\n            (Contract.Evm.MessageCall.Exit.reverted outerBytes leftOuter) →\n          Eq.{1}\n            (Contract.Evm.MessageCall.nested outer inside a b\n              (Contract.Evm.MessageCall.Exit.returned child innerBytes leftInner) continuation)\n            (Except.ok.{0, 0}\n              { success := false, state := outer, returnData := outerBytes,\n                gas := HAdd.hAdd.{0, 0, 0} a.retained leftOuter })",
+      "kernelStatementSha256": "37215920db29c7b5992e811c2c77eb728f39b764c79ded405d231836b3e6b3c7",
+      "permittedAxioms": [
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.read_after_failure",
+      "contract": "A parent continuation reads the pre-child account and transaction snapshot following a failed installed-code frame.",
+      "expectedStatement": "∀ {α : Sort u_1} (entry : Contract.Evm.MessageCall.Snapshot) (ctx : Contract.Context) (input : Contract.Evm.Input)\n  (isStatic : Bool) (fuel : Nat) (budget : Contract.Evm.MessageCall.Budget)\n  (next : Contract.Evm.MessageCall.Resume Contract.Evm.MessageCall.Snapshot),\n  Eq.{1} (Contract.Evm.MessageCall.execute entry ctx input isStatic fuel budget) (Except.ok.{0, 0} next) →\n    Eq.{1} next.success false →\n      ∀ (read : Contract.Evm.MessageCall.Snapshot → α), Eq.{u_1} (read next.state) (read entry)",
+      "kernelStatementSha256": "4ef9ed2865f81ecea93ffc4f4a1f1047a82954a551566e6972ce94ea8a78a77b",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.copyOutput_read",
+      "contract": "The parent output window receives the available prefix of child return data.",
+      "expectedStatement": "∀ (memory : Contract.Interaction.Memory) (offset size : Nat) (bytes : List.{0} UInt8),\n  Eq.{1}\n    ((Contract.Evm.MessageCall.copyOutput memory offset size bytes).read offset (min.{0} size (List.length.{0} bytes)))\n    (List.take.{0} size bytes)",
+      "kernelStatementSha256": "87953bce9982edb66404acdef1e437cb313a468226150543c6790b8dc9a68bf4",
+      "permittedAxioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCall",
+      "name": "Contract.Evm.MessageCall.copyOutput_frame",
+      "contract": "Copying child output preserves every disjoint live memory range.",
+      "expectedStatement": "∀ (memory : Contract.Interaction.Memory) (offset size readAt count : Nat) (bytes : List.{0} UInt8),\n  LE.le.{0} (HAdd.hAdd.{0, 0, 0} readAt count) offset ∨\n      LE.le.{0} (HAdd.hAdd.{0, 0, 0} offset (min.{0} size (List.length.{0} bytes))) readAt →\n    Eq.{1} ((Contract.Evm.MessageCall.copyOutput memory offset size bytes).read readAt count) (memory.read readAt count)",
+      "kernelStatementSha256": "dffc9de15a3425b48e6fb199329677c6097ac01886dc764c9656c2d6a9363ea0",
+      "permittedAxioms": [
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1001,6 +1088,7 @@
     "Contract/Evm/Execution.lean": "2d82e1342e205fb6f7fd03fca98f09760df6d0b11ed0e2a9b5e75c2e903d14d3",
     "Contract/Evm/Frames.lean": "49b18e23730e87e4a92935042ec481ee3e591af8b0b648f799bfc64b6e09ac07",
     "Contract/Evm/Guarded.lean": "13f67ab3c6b989c74dbc0d1000adf6878795e2f5b09e57f312af4083a22a1943",
+    "Contract/Evm/MessageCall.lean": "8b881c23763840e9bc1b93fd529257a5d47cad9e47ff6550b684bba15c4f657d",
     "Contract/Evm/Projection.lean": "53760a65feb2ba4a60bd3c8b8d994ac64d6cd2032cd0c742682b49aaf56f8526",
     "Contract/Evm/Storage.lean": "e55b8f85104d350c9abb6bcc2401120ea717cf73b7d738dc736dc35f5c9ba789",
     "Contract/Evm/StorageFrames.lean": "cd18fc5fc0b3749d0bbc6c8951bbb6aadd67a117418f155aabd3b6970f39d9c8",
@@ -1186,7 +1274,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "1b9cd0562b6000d1a7bb7630de68ae15696bb37756423b9dfe48834316dcc08a",
+    "lakefile.lean": "96fdb04bca658a14d13d5cf14aa5ba2a204ab630b25cb2179ad9470306b3dfef",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",
