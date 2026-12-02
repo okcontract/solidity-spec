@@ -7,7 +7,7 @@ namespace Solidity.Conformance.MessageOpcodeTests
 open Contract.Evm Contract.Evm.MessageOpcode
 
 def accounts (code : List UInt8) : Accounts :=
-  ⟨{code := fun _ => code}, ⟨fun _ _ => 0, fun _ _ => false, 0⟩, fun _ => false⟩
+  Accounts.beginTransaction {code := fun _ => code} ⟨fun _ _ => 0, fun _ _ => false, 0⟩ (fun _ => false)
 
 def status : MessageCall.Exit Accounts → String
   | .returned .. => "return" | .reverted .. => "revert" | .exceptional => "exceptional"
@@ -53,7 +53,7 @@ private def writes : List UInt8 :=
 private def entry (tail : List UInt8) : Accounts :=
   let world : World := { balances := fun a => if a = sender then 100 else 0
                          code := fun a => if a = parent then dispatch else if a = lib then writes ++ tail else [] }
-  ⟨world, ⟨world.storage, fun _ _ => false, 0⟩, fun a => a == sender || a == parent || precompile a⟩
+  Accounts.beginTransaction world ⟨world.storage, fun _ _ => false, 0⟩ (fun a => a == sender || a == parent || precompile a)
 
 private def observed (r : MessageCall.Exit Accounts) : Option (List UInt8 × List Nat) :=
   match r with
@@ -76,7 +76,7 @@ end Delegate
 namespace Creation
 private def state : Accounts :=
   let world : World := {balances := fun a => if a = 32 then 90 else if a = 33 then 9 else 0}
-  ⟨world, ⟨world.storage, fun _ _ => false, 0⟩, fun _ => false⟩
+  Accounts.beginTransaction world ⟨world.storage, fun _ _ => false, 0⟩ (fun _ => false)
 
 private def initImage (tail : List UInt8) : List UInt8 := [0x34,0x5f,0x55] ++ tail
 private def create (tail : List UInt8) :=
@@ -93,5 +93,32 @@ private def installed (result : MessageCall.Exit Accounts) : Option (List Nat ×
 example : installed (create [0x5f,0x5f,0xf3]) = some ([79,20,1,11], []) := by decide +kernel
 example : status (create [0x60,0xef,0x5f,0x52,0x60,1,0x60,31,0xf3]) = "exceptional" := by decide +kernel
 end Creation
+
+namespace Transient
+private def owner : Address := 33
+private def library : Address := 34
+private def entry (parent child : List UInt8) : Accounts :=
+  let world : World := {code := fun a => if a = owner then parent else if a = library then child else []}
+  Accounts.beginTransaction world ⟨world.storage, fun _ _ => false, 0⟩ (fun _ => false)
+private def run (parent child : List UInt8) (gas : Nat) (isStatic := false) :=
+  executeMessage 96 ⟨entry parent child, 32, owner, 0, [], 0, isStatic, gas⟩
+private def slots : MessageCall.Exit Accounts → Option (Nat × Nat × Nat)
+  | .returned a _ gas => some ((a.transient owner 0).toNat, (a.transient library 0).toNat, gas)
+  | _ => none
+private def store : List UInt8 := [0x60,7,0x5f,0x5d,0]
+example : slots (run store [] 105) = some (7,0,0) := by decide +kernel
+example : status (run store [] 104) = "exceptional" := by decide +kernel
+example : status (run store [] 105 true) = "exceptional" := by decide +kernel
+example : slots (run [0x5f,0x5c,0] [] 102 true) = some (0,0,0) := by decide +kernel
+-- Observe the transient word immediately after returning from delegated code.
+private def parent := ([0x5f,0x5f,0x5f,0x5f,0x60,0x22,0x5a,0xf4,0x50,
+  0x5f,0x5c,0x5f,0x52,0x60,0x20,0x5f,0xf3] : List UInt8)
+private def result : MessageCall.Exit Accounts → Option (List UInt8 × Nat × Nat)
+  | .returned a bytes _ => some (bytes,(a.transient owner 0).toNat,(a.transient library 0).toNat)
+  | _ => none
+example : result (run parent store 30000) = some (Contract.Interaction.wordBytes 7,7,0) := by decide +kernel
+example : result (run parent [0x60,7,0x5f,0x5d,0x5f,0x5f,0xfd] 30000) =
+    some (Contract.Interaction.wordBytes 0,0,0) := by decide +kernel
+end Transient
 
 end Solidity.Conformance.MessageOpcodeTests

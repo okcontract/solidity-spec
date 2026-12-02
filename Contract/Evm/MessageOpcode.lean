@@ -15,6 +15,24 @@ structure Accounts where
   world : World
   tx : Stateful.Transaction
   warm : Address → Bool
+  transient : Address → Word → Word
+
+/-- Fresh root transaction. Child frames receive the parent's reached Accounts. -/
+def Accounts.beginTransaction (world : World) (tx : Stateful.Transaction) (warm : Address → Bool) : Accounts :=
+  ⟨world, tx, warm, fun _ _ => 0⟩
+
+def Accounts.tstore (s : Accounts) (owner : Address) (slot value : Word) : Accounts :=
+  {s with transient := fun a k => if a == owner && k == slot then value else s.transient a k}
+
+theorem transient_store_source (s : Accounts) (source : Contract.Interaction.World)
+    (related : s.transient = source.transient) (owner : Address) (slot value : Word) :
+    (s.tstore owner slot value).transient = (source.tstore (owner.setWidth 256) slot value).transient := by
+  funext a k
+  simp [Accounts.tstore, Contract.Interaction.World.tstore, related]
+
+theorem new_transaction_clears (before : Accounts) (tx : Stateful.Transaction) (warm : Address → Bool)
+    (source : Contract.Interaction.World) :
+    (Accounts.beginTransaction before.world tx warm).transient = source.clearTransient.transient := rfl
 
 structure Parent where
   machine : Machine

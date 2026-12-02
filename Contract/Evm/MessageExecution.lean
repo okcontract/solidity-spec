@@ -50,6 +50,38 @@ private def storageStep (code : List UInt8) (i : Invocation) (p : Parent) : Guar
   | .fault => .fault
   | .unsupported op => .unsupported op
 
+/-- EIP-1153 charges one hundred gas. TSTORE can execute below the SSTORE
+    stipend threshold. Static messages may read their owner's transient slots. -/
+def transientStep (store : Bool) (i : Invocation) (p : Parent) : Guarded.Step Parent Halt :=
+  let s := p.machine
+  if s.stack.length > 1024 then .fault else
+  match store, s.stack with
+  | false, key :: rest =>
+    .next 100 0 {p with machine := {s with pc := s.pc + 1, stack := p.accounts.transient i.ctx.self key :: rest}}
+  | true, key :: value :: rest =>
+    if i.ctx.isStatic then .fault else
+    .next 100 0 {p with machine := {s with pc := s.pc + 1, stack := rest},
+                         accounts := p.accounts.tstore i.ctx.self key value}
+  | _, _ => .fault
+
+theorem transient_read (i : Invocation) (p : Parent) (key : Contract.Interaction.Word) (rest)
+    (stack : p.machine.stack = key :: rest) (bound : p.machine.stack.length ≤ 1024) :
+    transientStep false i p = .next 100 0 {p with machine := {p.machine with
+      pc := p.machine.pc + 1, stack := p.accounts.transient i.ctx.self key :: rest}} := by
+  unfold transientStep
+  dsimp only
+  rw [ite_eq_right (Nat.not_lt.mpr bound), stack]
+
+theorem transient_write (i : Invocation) (p : Parent) (key value : Contract.Interaction.Word) (rest)
+    (stack : p.machine.stack = key :: value :: rest) (bound : p.machine.stack.length ≤ 1024) :
+    transientStep true i p = if i.ctx.isStatic then .fault else .next 100 0
+      {p with
+        machine := {p.machine with pc := p.machine.pc + 1, stack := rest}
+        accounts := p.accounts.tstore i.ctx.self key value} := by
+  unfold transientStep
+  dsimp only
+  rw [ite_eq_right (Nat.not_lt.mpr bound), stack]
+
 def localStep (code : List UInt8) (op : UInt8) (i : Invocation) (p : Parent) : Guarded.Step Parent Halt :=
   let s := p.machine
   match op with
@@ -59,6 +91,8 @@ def localStep (code : List UInt8) (op : UInt8) (i : Invocation) (p : Parent) : G
   | 0x3e => machineStep p (copyReturn s p.returnData)
   | 0x5a => machineStep p (push s 2 1 (BitVec.ofNat 256 (p.remaining - 2)))
   | 0x54 | 0x55 => storageStep code i p
+  | 0x5c => transientStep false i p
+  | 0x5d => transientStep true i p
   | _ => machineStep p (Evm.step code i.input s)
 
 def Child.invocation (m : Child) : Invocation :=
