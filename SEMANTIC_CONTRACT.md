@@ -137,13 +137,18 @@ limit, gas is nonnegative and within the transaction/block allocation, and
 value transfer must not invent balances or overflow them. Static propagation,
 call ownership and creation collisions are execution rules, not caller wishes.
 
-The chain supplies an authenticated header/history and an admitted transaction.
 The message interpreter carries transient storage in the frame snapshot.
 A new transaction clears it. TLOAD and TSTORE charge 100 gas, and TSTORE
 faults in static execution. Delegation retains the caller's storage owner.
 A reverted child restores transient writes together with its other frame
 effects. [EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)
 
+The read-only byte interpreter executes CALLDATACOPY as well as CODECOPY.
+Both charge the base, per-word and memory-expansion costs. Each selects its
+own input buffer and writes zero beyond the end of that buffer.
+[Reference instructions](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/environment.py)
+
+The chain supplies an authenticated header/history and an admitted transaction.
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
 pinned execution specification (including blob version and count restrictions,
 fee affordability, nonce, intrinsic gas and block limits). This project does

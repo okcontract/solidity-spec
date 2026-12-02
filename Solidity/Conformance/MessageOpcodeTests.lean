@@ -121,4 +121,16 @@ example : result (run parent [0x60,7,0x5f,0x5d,0x5f,0x5f,0xfd] 30000) =
     some (Contract.Interaction.wordBytes 0,0,0) := by decide +kernel
 end Transient
 
+private def copyObservation (input : Input) (machine : Machine) :
+    Option (Nat × Nat × List UInt8) :=
+  match Contract.Evm.step [0x37] input machine with
+  | .next cost after => some (cost, after.memoryWords, after.memory.read 0 5)
+  | _ => none
+
+example : copyObservation ⟨[1,2],0⟩ {stack := [1,1,3], memoryWords := 1, memory := fun _ => 0xaa} =
+    some (6,1,[0xaa,2,0,0,0xaa]) := by decide +kernel
+example : copyObservation {} {stack := [31,9,2]} = some (12,2,[0,0,0,0,0]) := by decide +kernel
+example : copyObservation {} {stack := [2^255,2^255,0]} = some (3,0,[0,0,0,0,0]) := by decide +kernel
+example : copyObservation {} {stack := [0,0]} = none := by decide +kernel
+
 end Solidity.Conformance.MessageOpcodeTests
