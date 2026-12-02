@@ -1186,6 +1186,44 @@
       "permittedAxioms": [
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.MessageExecution",
+      "name": "Contract.Evm.MessageOpcode.delegate_context",
+      "contract": "Delegated code observes the enclosing execution address, static flag, caller and value; it receives the supplied calldata and begins without a value transfer.",
+      "expectedStatement": "∀ (i : Contract.Evm.MessageOpcode.Invocation) (m : Contract.Evm.MessageOpcode.Child),\n  Eq.{1} (Contract.Evm.MessageOpcode.delegatedInvocation i m).ctx.self i.ctx.self ∧\n    Eq.{1} (Contract.Evm.MessageOpcode.delegatedInvocation i m).ctx.isStatic i.ctx.isStatic ∧\n      Eq.{1} (Contract.Evm.MessageOpcode.delegatedInvocation i m).caller i.caller ∧\n        Eq.{1} (Contract.Evm.MessageOpcode.delegatedInvocation i m).input.value i.input.value ∧\n          Eq.{1} (Contract.Evm.MessageOpcode.delegatedInvocation i m).input.calldata m.calldata ∧\n            Eq.{1} (Contract.Evm.MessageOpcode.delegatedStart m).accounts m.entry",
+      "kernelStatementSha256": "e78f2507229d29cebec7e94d099b633a0aaec1f1f7bc70ae6e9f75d433ef7d71",
+      "permittedAxioms": []
+    },
+    {
+      "module": "Contract.Evm.MessageCreation",
+      "name": "Contract.Evm.MessageOpcode.deposit_out_of_gas",
+      "contract": "An insufficient code deposit budget discards the completed constructor state and produces exceptional halt.",
+      "expectedStatement": "∀ (before reached : Contract.Evm.MessageOpcode.Accounts) (ctx : Contract.Context) (bytes : List.{0} UInt8) (gas : Nat),\n  LT.lt.{0} gas (HMul.hMul.{0, 0, 0} 200 (List.length.{0} bytes)) →\n    Eq.{1} (Contract.Evm.MessageOpcode.deposit before ctx (Contract.Evm.MessageCall.Exit.returned reached bytes gas))\n      Contract.Evm.MessageCall.Exit.exceptional",
+      "kernelStatementSha256": "281c11c0e283a8ec75a45dd455d47c983b0f550eed566e927f5c032d1ae8174f",
+      "permittedAxioms": [
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCreation",
+      "name": "Contract.Evm.MessageOpcode.rejected_prefix_restores",
+      "contract": "Rejecting a returned runtime with Cancun prefix 0xef restores the snapshot, returns empty data and retains only the caller reserve.",
+      "expectedStatement": "∀ (before reached : Contract.Evm.MessageOpcode.Accounts) (ctx : Contract.Context) (bytes : List.{0} UInt8) (gas : Nat)\n  (budget : Contract.Evm.MessageCall.Budget),\n  Eq.{1} (List.head?.{0} bytes) (some.{0} 239) →\n    Eq.{1}\n      (Contract.Evm.MessageCall.resume before budget\n        (Contract.Evm.MessageOpcode.deposit before ctx (Contract.Evm.MessageCall.Exit.returned reached bytes gas)))\n      (Except.ok.{0, 0} { success := false, state := before, returnData := List.nil.{0}, gas := budget.retained })",
+      "kernelStatementSha256": "b7439512c8b1e6abababc3e87cd9086ea8ab7b898d70f366b835e90c188d7d9a",
+      "permittedAxioms": [
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCreation",
+      "name": "Contract.Evm.MessageOpcode.deposit_reverted",
+      "contract": "An initcode revert propagates its complete bytes and unused gas.",
+      "expectedStatement": "∀ (entry : Contract.Evm.MessageOpcode.Accounts) (ctx : Contract.Context) (bytes : List.{0} UInt8) (gas : Nat),\n  Eq.{1} (Contract.Evm.MessageOpcode.deposit entry ctx (Contract.Evm.MessageCall.Exit.reverted bytes gas))\n    (Contract.Evm.MessageCall.Exit.reverted bytes gas)",
+      "kernelStatementSha256": "b41a3f5b567c1d42e22c9972625f8589263e4e669941c8ef927e96e264e41dee",
+      "permittedAxioms": [
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1196,8 +1234,9 @@
     "Contract/Evm/InstalledMessage.lean": "425a566e9e4992091397823406a0482b1bf2eea257c807f3e177adb7e919e81e",
     "Contract/Evm/MessageCall.lean": "8b881c23763840e9bc1b93fd529257a5d47cad9e47ff6550b684bba15c4f657d",
     "Contract/Evm/MessageCallCost.lean": "fe3ff2e225669f78452b1486382795fc8b70a88204fcdd7ed028bd8f7b90c7fc",
-    "Contract/Evm/MessageExecution.lean": "dce7fb0eaf399b6724bab3f44fdace73c3cdfcf9314acf12ce8329cc1c3ff169",
-    "Contract/Evm/MessageOpcode.lean": "197929ae59d46c6c0e109b474a796168c13e6c8189067bed74379f8b3004bc31",
+    "Contract/Evm/MessageCreation.lean": "86c0983223ef59353357dae23d65e86e6628ece1922a893485e5f4a6314c9faf",
+    "Contract/Evm/MessageExecution.lean": "6f2c9d768dcc0b0a921fa6fc8c090ad23ced84fbdb5a5d52a36dd97b32c5079e",
+    "Contract/Evm/MessageOpcode.lean": "19963dc85309f4ea12b5941de753683da548d1c5f4f90af4eec771963da31da2",
     "Contract/Evm/Projection.lean": "53760a65feb2ba4a60bd3c8b8d994ac64d6cd2032cd0c742682b49aaf56f8526",
     "Contract/Evm/Storage.lean": "e55b8f85104d350c9abb6bcc2401120ea717cf73b7d738dc736dc35f5c9ba789",
     "Contract/Evm/StorageFrames.lean": "cd18fc5fc0b3749d0bbc6c8951bbb6aadd67a117418f155aabd3b6970f39d9c8",
@@ -1383,7 +1422,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "8f823e980ce88ce95acaadfed538a4f82598ed4255b8b5917292f6950f6e4065",
+    "lakefile.lean": "980dca0104535a78a1d8039569813ea2f09b42b8e006507a34b365ab9e302299",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

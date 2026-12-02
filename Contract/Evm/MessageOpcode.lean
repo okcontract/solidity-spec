@@ -39,6 +39,7 @@ def decode (opcode : UInt8) (stack : List Word) : Option Arguments :=
   match opcode, stack with
   | 0xf1, gas :: to :: value :: i :: n :: o :: m :: rest => some ⟨gas, to.setWidth 160, value, ⟨i,n,o,m⟩, false, rest⟩
   | 0xfa, gas :: to :: i :: n :: o :: m :: rest => some ⟨gas, to.setWidth 160, 0, ⟨i,n,o,m⟩, true, rest⟩
+  | 0xf4, gas :: to :: i :: n :: o :: m :: rest => some ⟨gas, to.setWidth 160, 0, ⟨i,n,o,m⟩, false, rest⟩
   | _, _ => none
 
 structure Child where
@@ -92,9 +93,13 @@ def invoke (schedule : Child → Exit Accounts) (ctx : Context) (p : Parent) (a 
     | .error why => .incomplete why
     | .ok response => .next (finish p a response)
 
+/-- Opcodes with message-call stack and memory admission. DELEGATECALL passes zero to
+    gas admission and the scheduler inherits the enclosing caller and value. -/
+def callOpcode (op : UInt8) : Bool := op == 0xf1 || op == 0xfa || op == 0xf4
+
 def step (code : List UInt8) (schedule : Child → Exit Accounts) (ctx : Context) (p : Parent) : Outcome :=
   let op := code[p.machine.pc]?.getD 0
-  if op != 0xf1 && op != 0xfa then .incomplete .unsupported else
+  if !callOpcode op then .incomplete .unsupported else
   if p.machine.stack.length > 1024 then .exceptional else
   match decode op p.machine.stack with
   | none => .exceptional
@@ -104,7 +109,7 @@ theorem decodes_at_pc (code : List UInt8) (schedule : Child → Exit Accounts) (
     (op : UInt8) (here : code[p.machine.pc]? = some op) (call : op = 0xf1 ∨ op = 0xfa)
     (bounded : p.machine.stack.length ≤ 1024) (a : Arguments) (parsed : decode op p.machine.stack = some a) :
     step code schedule ctx p = invoke schedule ctx p a := by
-  rcases call with rfl | rfl <;> simp [step, here, Nat.not_lt.mpr bounded, parsed]
+  rcases call with rfl | rfl <;> simp [step, callOpcode, here, Nat.not_lt.mpr bounded, parsed]
 
 theorem reverted (schedule : Child → Exit Accounts) (ctx : Context) (p : Parent) (a : Arguments)
     (b : Budget) (admitted : admission ctx p a = .entered b) (bytes : List UInt8) (left : Nat)

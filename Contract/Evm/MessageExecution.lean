@@ -67,26 +67,35 @@ def Child.invocation (m : Child) : Invocation :=
 def Child.start (m : Child) : Parent :=
   ⟨{}, {m.entry with world := m.entry.world.transfer m.caller m.target m.value}, m.gas, []⟩
 
-/-- Execute ordinary deployed bytecode including recursive CALL and STATICCALL.
+/-- The library receives new calldata in the caller's storage context. The
+    caller and value observed by its code come from the enclosing message. -/
+def delegatedInvocation (i : Invocation) (m : Child) : Invocation :=
+  ⟨⟨i.ctx.self, m.depth, i.ctx.isStatic⟩, i.caller, ⟨m.calldata, i.input.value⟩⟩
+
+def delegatedStart (m : Child) : Parent := ⟨{}, m.entry, m.gas, []⟩
+
+/-- Execute the current frame's fixed code image. A child loads its code
+    from the reached world, including when the code account differs from
+    its storage account under DELEGATECALL.
     Fuel bounds the evaluation tree height. A child failure returns to the
     caller and restores the post-access snapshot. Checker failures propagate. -/
-def runMessages : Nat → Invocation → Parent → Exit Accounts
-  | 0, _, _ => .exhausted
-  | fuel+1, i, p =>
-    let code := p.accounts.world.code i.ctx.self
+def runCode : Nat → List UInt8 → Invocation → Parent → Exit Accounts
+  | 0, _, _, _ => .exhausted
+  | fuel+1, code, i, p =>
     let op := code[p.machine.pc]?.getD 0
-    if op == 0xf1 || op == 0xfa then
-      let schedule := fun (m : Child) => if precompile m.target then .unsupported else
-        runMessages fuel m.invocation m.start
+    if callOpcode op then
+      let schedule := fun (m : Child) => if precompile m.target then .unsupported
+        else if op == 0xf4 then runCode fuel m.code (delegatedInvocation i m) (delegatedStart m)
+        else runCode fuel m.code m.invocation m.start
       match step code schedule i.ctx p with
-      | .next after => runMessages fuel i after
+      | .next after => runCode fuel code i after
       | .exceptional => .exceptional
       | .incomplete .exhausted => .exhausted
       | .incomplete _ => .unsupported
     else match localStep code op i p with
     | .next cost guard after =>
       if cost ≤ p.remaining ∧ guard ≤ p.remaining then
-        runMessages fuel i {after with remaining := p.remaining-cost} else .exceptional
+        runCode fuel code i {after with remaining := p.remaining-cost} else .exceptional
     | .halt cost halt =>
       if p.remaining < cost then .exceptional else
       match halt with
@@ -94,6 +103,15 @@ def runMessages : Nat → Invocation → Parent → Exit Accounts
       | .reverted bytes => .reverted bytes (p.remaining-cost)
     | .unsupported _ => .unsupported
     | .fault => .exceptional
+
+def runMessages (fuel : Nat) (i : Invocation) (p : Parent) : Exit Accounts :=
+  runCode fuel (p.accounts.world.code i.ctx.self) i p
+
+theorem delegate_context (i : Invocation) (m : Child) :
+    (delegatedInvocation i m).ctx.self = i.ctx.self ∧ (delegatedInvocation i m).ctx.isStatic = i.ctx.isStatic ∧
+    (delegatedInvocation i m).caller = i.caller ∧ (delegatedInvocation i m).input.value = i.input.value ∧
+    (delegatedInvocation i m).input.calldata = m.calldata ∧ (delegatedStart m).accounts = m.entry :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- Top-level message entry after transaction admission and intrinsic gas.
     A precompile is outside this installed-bytecode execution domain. -/

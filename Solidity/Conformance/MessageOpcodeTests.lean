@@ -2,7 +2,7 @@
 // Copyright (C) 2026 OKcontract Pte. Ltd.
 // SPDX-License-Identifier: GPL-3.0
 -/
-import Contract.Evm.MessageExecution
+import Contract.Evm.MessageCreation
 namespace Solidity.Conformance.MessageOpcodeTests
 open Contract.Evm Contract.Evm.MessageOpcode
 
@@ -21,7 +21,7 @@ example : status (invokeCode 11 [] 1 0) = "return" := by decide +kernel
 example : status (invokeCode 11 [] 0 0) = "exhausted" := by decide +kernel
 example : status (invokeCode 11 [0x5a, 0x00] 3 1) = "exceptional" := by decide +kernel
 example : status (invokeCode 11 [0xf1] 2 3000) = "exceptional" := by decide +kernel
-example : status (invokeCode 11 [0xf4] 2 3000) = "unsupported" := by decide +kernel
+example : status (invokeCode 11 [0xf4] 2 3000) = "exceptional" := by decide +kernel
 
 -- Even a zero-sized read one byte beyond the return buffer halts the frame.
 def copyStatus (first : Nat) : Bool :=
@@ -34,5 +34,64 @@ def observed (run : MessageCall.Exit Accounts) : Option (List UInt8 × Nat) :=
   match run with | .returned _ bytes gas => some (bytes,gas) | _ => none
 example : observed (invokeCode 11 [0x5a,0x5f,0x52,0x60,0x20,0x5f,0xf3] 7 30) =
     some (Contract.Interaction.wordBytes 28, 15) := by decide +kernel
+
+namespace Delegate
+open Contract.Interaction (Word wordBytes)
+set_option maxRecDepth 32768
+
+private def sender : Address := 0x20
+private def parent : Address := 0x21
+private def lib : Address := 0x22
+
+-- DELEGATECALL with empty input/output, then return its success word.
+private def dispatch : List UInt8 :=
+  [0x5f,0x5f,0x5f,0x5f,0x60,0x22,0x5a,0xf4,0x5f,0x52,0x60,0x20,0x5f,0xf3]
+-- Store CALLVALUE, CALLER and ADDRESS in slots 0 through 2.
+private def writes : List UInt8 :=
+  [0x34,0x5f,0x55,0x33,0x60,1,0x55,0x30,0x60,2,0x55]
+
+private def entry (tail : List UInt8) : Accounts :=
+  let world : World := { balances := fun a => if a = sender then 100 else 0
+                         code := fun a => if a = parent then dispatch else if a = lib then writes ++ tail else [] }
+  ⟨world, ⟨world.storage, fun _ _ => false, 0⟩, fun a => a == sender || a == parent || precompile a⟩
+
+private def observed (r : MessageCall.Exit Accounts) : Option (List UInt8 × List Nat) :=
+  match r with
+  | .returned a b _ => some (b, [(a.world.storage parent 0).toNat,(a.world.storage parent 1).toNat,
+      (a.world.storage parent 2).toNat,(a.world.storage lib 0).toNat,a.world.balances sender,
+      a.world.balances parent,a.world.balances lib,if a.warm lib then 1 else 0])
+  | _ => none
+
+example : observed (executeMessage 64 ⟨entry [0],sender,parent,5,[],0,false,200000⟩) =
+    some (wordBytes 1, [5,32,33,0,95,5,0,1]) := by decide +kernel
+
+-- The delegated writes roll back while the outer transfer and warming survive.
+example : observed (executeMessage 64 ⟨entry [0x5f,0x5f,0xfd],sender,parent,5,[],0,false,200000⟩) =
+    some (wordBytes 0, [0,0,0,0,95,5,0,1]) := by decide +kernel
+
+example : observed (executeMessage 64 ⟨entry [0],sender,parent,0,[],0,true,200000⟩) =
+    some (wordBytes 0, [0,0,0,0,100,0,0,1]) := by decide +kernel
+end Delegate
+
+namespace Creation
+private def state : Accounts :=
+  let world : World := {balances := fun a => if a = 32 then 90 else if a = 33 then 9 else 0}
+  ⟨world, ⟨world.storage, fun _ _ => false, 0⟩, fun _ => false⟩
+
+private def initImage (tail : List UInt8) : List UInt8 := [0x34,0x5f,0x55] ++ tail
+private def create (tail : List UInt8) :=
+  createMessage 64 (initImage tail) state ⟨32,33⟩ ⟨rfl,rfl,fun _ => rfl⟩ 11 0 100000
+
+private def installed (result : MessageCall.Exit Accounts) : Option (List Nat × List UInt8) :=
+  match result with
+  | .returned a bytes _ => some ([a.world.balances 32, a.world.balances 33, a.world.nonces 33,
+      (a.world.storage 33 0).toNat], bytes)
+  | _ => none
+
+-- CALLVALUE is visible during initialization. A prefunded target retains its
+-- balance, and the sender is charged once when the new runtime is installed.
+example : installed (create [0x5f,0x5f,0xf3]) = some ([79,20,1,11], []) := by decide +kernel
+example : status (create [0x60,0xef,0x5f,0x52,0x60,1,0x60,31,0xf3]) = "exceptional" := by decide +kernel
+end Creation
 
 end Solidity.Conformance.MessageOpcodeTests

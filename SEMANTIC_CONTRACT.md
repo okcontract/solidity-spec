@@ -96,7 +96,7 @@ a returning child's state, restore that snapshot on revert or exception, and
 propagate unsupported execution, exhausted proof fuel and invalid gas reports.
 The nested rule lets the caller observe a child's committed effects before the
 caller itself reverts. Its installed-code adapter runs `Stateful.executeCall`
-on the code in the world at the selected address. The CALL and STATICCALL transition in `MessageOpcode.step` decodes the parent stack
+on the code in the world at the selected address. The CALL, STATICCALL and DELEGATECALL transition in `MessageOpcode.step` decodes the parent stack
 at its current program counter, computes the cold or warm cost and forwards the
 result to an arbitrary child scheduler. Its installed-code interpreter
 `executeMessage` enters the target account and shares committed storage and
@@ -107,6 +107,22 @@ reference and unbounded termination remain open.
 [EIP-211 returndata](https://eips.ethereum.org/EIPS/eip-211) · [EIP-2929 access sets](https://eips.ethereum.org/EIPS/eip-2929)
 [Reference gas calculation](references/execution-specs/src/ethereum/forks/cancun/vm/gas.py) ·
 [Reference CALL](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/system.py)
+
+DELEGATECALL loads the library bytes from the code account and executes them
+in the enclosing storage and address context. It preserves the original caller,
+value and static flag, warms the code account, and enters with no second value
+transfer. Each frame keeps its executing image across recursive calls.
+`createMessage` runs initcode with empty calldata from an admitted fresh
+account, then applies the Cancun code-deposit charge, size and prefix checks.
+It publishes constructor storage and runtime code together on success. The
+enclosing scheduler supplies address derivation, creator nonce, funds, depth
+and the post-warming snapshot. For a top-level creation transaction, admission
+checks the initcode length and deducts two gas per 32-byte word before this
+frame. An exceptional deposit discards the staged account, including constructor
+storage writes. [Delegate message context](https://eips.ethereum.org/EIPS/eip-7) ·
+[Contract nonce](https://eips.ethereum.org/EIPS/eip-161) ·
+[Rejected runtime prefix](https://eips.ethereum.org/EIPS/eip-3541) ·
+[Initcode admission](https://eips.ethereum.org/EIPS/eip-3860) · [Reference call and creation instructions](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/system.py) · [Reference code deposit](references/execution-specs/src/ethereum/forks/cancun/vm/interpreter.py)
 
 ## Environment contract
 
