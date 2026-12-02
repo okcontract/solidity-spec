@@ -138,6 +138,11 @@ value transfer must not invent balances or overflow them. Static propagation,
 call ownership and creation collisions are execution rules, not caller wishes.
 
 The chain supplies an authenticated header/history and an admitted transaction.
+The read-only byte interpreter executes CALLDATACOPY as well as CODECOPY.
+Both charge the base, per-word and memory-expansion costs. Each selects its
+own input buffer and writes zero beyond the end of that buffer.
+[Reference instructions](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/environment.py)
+
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
 pinned execution specification (including blob version and count restrictions,
 fee affordability, nonce, intrinsic gas and block limits). This project does

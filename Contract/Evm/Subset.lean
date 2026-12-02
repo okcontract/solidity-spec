@@ -108,12 +108,12 @@ def step (code : List UInt8) (input : Input) (s : Machine) : Step :=
     | _ => .fault
   | 0x36 => push s 2 1 (BitVec.ofNat 256 input.calldata.length)
   | 0x38 => push s 2 1 (BitVec.ofNat 256 code.length)
-  | 0x39 => match s.stack with
+  | 0x37 | 0x39 => match s.stack with
     | dest :: source :: size :: rest =>
       .next (3 + 3 * ((size.toNat + 31) / 32) + expansionCost s.memoryWords dest.toNat size.toNat)
         { s with
           pc := s.pc + 1, stack := rest,
-          memory := s.memory.write dest.toNat (padded code source.toNat size.toNat),
+          memory := s.memory.write dest.toNat (padded (if opcode = 0x37 then input.calldata else code) source.toNat size.toNat),
           memoryWords := expandedWords s.memoryWords dest.toNat size.toNat }
     | _ => .fault
   | 0x50 => match s.stack with
@@ -170,6 +170,19 @@ def step (code : List UInt8) (input : Input) (s : Machine) : Step :=
         | none => .fault
       | _ => .fault
     else .unsupported opcode
+
+/-- CALLDATACOPY and CODECOPY use the same linear copy/expansion charge.
+    The selected buffer is zero-padded beyond its end. -/
+theorem calldata_copy (code : List UInt8) (input : Input) (s : Machine)
+    (here : code[s.pc]? = some 0x37) (dest first size : Word) (rest : List Word)
+    (stack : s.stack = dest :: first :: size :: rest) :
+    step code input s = .next (3 + 3 * ((size.toNat + 31) / 32) + expansionCost s.memoryWords dest.toNat size.toNat)
+      {s with
+        pc := s.pc + 1
+        stack := rest
+        memory := s.memory.write dest.toNat (padded input.calldata first.toNat size.toNat)
+        memoryWords := expandedWords s.memoryWords dest.toNat size.toNat} := by
+  simp [step, here, stack]
 
 inductive Execution where
   | finished (cost : Nat) (result : Halt)
