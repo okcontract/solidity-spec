@@ -1081,6 +1081,29 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.MessageCallCost",
+      "name": "Contract.Evm.MessageCall.ranges_cost",
+      "contract": "The Cancun CALL memory charge for both decoded ranges equals the input expansion followed by the incremental output expansion.",
+      "expectedStatement": "∀ (r : Contract.Evm.MessageCall.Ranges) (old : Nat),\n  Eq.{1} (r.cost old)\n    (HAdd.hAdd.{0, 0, 0} (Contract.Evm.expansionCost old (BitVec.toNat r.inputOffset) (BitVec.toNat r.inputSize))\n      (Contract.Evm.expansionCost\n        (Contract.Evm.expandedWords old (BitVec.toNat r.inputOffset) (BitVec.toNat r.inputSize))\n        (BitVec.toNat r.outputOffset) (BitVec.toNat r.outputSize)))",
+      "kernelStatementSha256": "691581fe7f32debe5cc4dbaaab9f9c95c7cbced50814967656d0cfb1861d61ad",
+      "permittedAxioms": [
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.MessageCallCost",
+      "name": "Contract.Evm.MessageCall.admits_budget",
+      "contract": "At admissible depth a zero-value CALL can enter with any word-sized child allowance while retaining any finite continuation budget, given sufficient caller gas.",
+      "expectedStatement": "∀ (r : Contract.Evm.MessageCall.Ranges) (old keep depth balance : Nat) (want : Contract.Interaction.Word)\n  (warm alive isStatic : Bool),\n  LT.lt.{0} depth 1024 →\n    Exists.{1} fun gas =>\n      Exists.{1} fun b =>\n        Eq.{1} (Contract.Evm.MessageCall.admitRanges r old gas depth balance want 0 warm alive isStatic)\n            (Contract.Evm.MessageCall.Admission.entered b) ∧\n          Eq.{1} b.entered (BitVec.toNat want) ∧ LE.le.{0} keep b.retained",
+      "kernelStatementSha256": "3f1b5a3cd1d721ebf839e490e946a14250ae4c8868e213bd6ca075d5c7ffa25c",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1089,6 +1112,7 @@
     "Contract/Evm/Frames.lean": "49b18e23730e87e4a92935042ec481ee3e591af8b0b648f799bfc64b6e09ac07",
     "Contract/Evm/Guarded.lean": "13f67ab3c6b989c74dbc0d1000adf6878795e2f5b09e57f312af4083a22a1943",
     "Contract/Evm/MessageCall.lean": "8b881c23763840e9bc1b93fd529257a5d47cad9e47ff6550b684bba15c4f657d",
+    "Contract/Evm/MessageCallCost.lean": "fe3ff2e225669f78452b1486382795fc8b70a88204fcdd7ed028bd8f7b90c7fc",
     "Contract/Evm/Projection.lean": "53760a65feb2ba4a60bd3c8b8d994ac64d6cd2032cd0c742682b49aaf56f8526",
     "Contract/Evm/Storage.lean": "e55b8f85104d350c9abb6bcc2401120ea717cf73b7d738dc736dc35f5c9ba789",
     "Contract/Evm/StorageFrames.lean": "cd18fc5fc0b3749d0bbc6c8951bbb6aadd67a117418f155aabd3b6970f39d9c8",
@@ -1274,7 +1298,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "96fdb04bca658a14d13d5cf14aa5ba2a204ab630b25cb2179ad9470306b3dfef",
+    "lakefile.lean": "c9a25e05d8a5e10224282c34dda70943f7b7bef6c298cc5ee37f7cccde01af50",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

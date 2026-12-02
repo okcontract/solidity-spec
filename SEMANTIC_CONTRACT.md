@@ -85,10 +85,13 @@ cleared at transaction completion, including failure, never on a successful
 nested return. `transaction_transient_cleared` states the clear operation.
 
 `Contract.Evm.MessageCall` models the Cancun CALL prelude after stack and
-memory-range decoding. The caller supplies the memory expansion cost, account
-warmth, liveness, depth and available balance. A successful quote records the
+memory-range decoding. The `admitRanges` entry computes both memory expansions from the decoded word
+ranges and the current memory size. The caller supplies account warmth, liveness,
+depth and available balance. A successful quote records the
 parent's reserved gas and the child's allowance including any value stipend.
-The resume rules consume the post-warming, pre-transfer snapshot. They commit
+For a zero-value CALL at admitted depth, `admits_budget` gives a sufficient
+initial gas allocation for any word-sized child allowance and any finite
+parent continuation budget. The resume rules consume the post-warming, pre-transfer snapshot. They commit
 a returning child's state, restore that snapshot on revert or exception, and
 propagate unsupported execution, exhausted proof fuel and invalid gas reports.
 The nested rule lets the caller observe a child's committed effects before the

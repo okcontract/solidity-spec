@@ -62,7 +62,7 @@ import Solidity.Execution
 import Solidity.Execution.Proofs
 import Solidity.Execution.Safety
 import Solidity.Compatibility.Execution
-import Contract.Evm.MessageCall
+import Contract.Evm.MessageCallCost
 
 /-! Public entry point for the executable semantics and their proved
 connections to certificate models. The paper describes the supported domains

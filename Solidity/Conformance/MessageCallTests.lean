@@ -2,7 +2,7 @@
 // Copyright (C) 2026 OKcontract Pte. Ltd.
 // SPDX-License-Identifier: GPL-3.0
 -/
-import Contract.Evm.MessageCall
+import Contract.Evm.MessageCallCost
 
 namespace Solidity.Conformance.MessageCallTests
 open Contract.Evm.MessageCall
@@ -23,5 +23,11 @@ example : (resume () ⟨10, 3⟩ .unsupported).toOption.isNone := by decide
 example : (resume () ⟨10, 3⟩ .exhausted).toOption.isNone := by decide
 example : ((resume 7 ⟨10, 3⟩ .exceptional).toOption.map (fun r => (r.success, r.state, r.returnData, r.gas))) =
     some (false, 7, [], 10) := by decide
+
+example : Ranges.cost ⟨-1, 0, -1, 0⟩ 0 = 0 := by decide
+example : Ranges.cost ⟨31, 2, 32, 1⟩ 0 = 6 := by decide
+example : Ranges.cost ⟨31, 2, 64, 1⟩ 0 = 9 := by decide
+example : admitRanges ⟨31, 2, 32, 1⟩ 0 105 0 0 0 0 true true false = .outOfGas := by decide
+example : admitRanges ⟨31, 2, 32, 1⟩ 0 106 0 0 0 0 true true false = .entered ⟨0, 0⟩ := by decide
 
 end Solidity.Conformance.MessageCallTests
