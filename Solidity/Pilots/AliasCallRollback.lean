@@ -209,6 +209,9 @@ theorem entry_callee_cast : Effects.scalarCast .implicit
     ⟨.function .internal .nonpayable (.cons array (.cons array (.cons word (.cons .bool .nil)))) (.cons word .nil),some 8⟩ =
       .ok ⟨.function .internal .nonpayable (.cons array (.cons array (.cons word (.cons .bool .nil)))) (.cons word .nil),some 8⟩ := by rfl
 
+private theorem throw_failure (failure : Aggregates.Failure) :
+    (throw failure : Except Aggregates.Failure α) = .error failure := rfl
+
 /- Each iteration reduces one actual head transition. Keeping `run` out of
 the simplifier prevents reduction of unreachable runner branches. The same
 normalizer is shared by the body and the checked ordinary-call entry proofs. -/
@@ -232,8 +235,9 @@ macro "alias_pilot_steps" "[" facts:term,* "]" : tactic =>
         Effects.assignmentResult,isReference,referenceLocation,updatedState,updatedHeap,MemoryOps.snapshotCopy,
         Memory.bytesWord_read_word_write,object_offset_zero,
         WordEffects.eligible_persistent,WordEffects.validate_persistent,
-        Execution.isSourceFailure,Execution.fail,Bind.bind,Except.bind,Pure.pure,Except.pure,$[$facts:term],*]
-      try simp only [Bind.bind,Except.bind,checked_cell,$[$facts:term],*])
+        throw_failure,Execution.isSourceFailure,Execution.fail,Bind.bind,Except.bind,Pure.pure,Except.pure,$[$facts:term],*]
+      try dsimp only [List.map, Types.ofList]
+      try simp only [callee_cast,entry_callee_cast,Bind.bind,Except.bind,checked_cell,$[$facts:term],*])
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 800000 in
@@ -384,7 +388,7 @@ theorem target_revert_rollback (world : Contract.Evm.World) (transaction : Contr
   refine ⟨used,needed,?_⟩
   intro gas enough
   unfold targetObservation
-  rw [metered gas,if_pos enough]
+  rw [metered gas,ite_eq_left enough]
   rfl
 
 /-- All target executions with sufficient gas have the derived permitted source
@@ -407,21 +411,21 @@ theorem refines (represented : WordArena.Represents heap object)
   refine ⟨_,used,needed,entry_run represented writable context.self value fail budget,bounded,?_,?_,?_⟩
   · intro gas enough
     unfold targetObservation
-    rw [metered gas,if_pos enough]
+    rw [metered gas,ite_eq_left enough]
     cases fail with
     | false =>
         simpa [Target.result,Target.finalState,Contract.Evm.Stateful.observe,
-          Contract.Evm.World.transfer,Target.input,Observes] using related.updated context.self value
+          Contract.Evm.World.transfer,Target.input,Observes] using! related.updated context.self value
     | true =>
         simpa [Target.result,Target.finalState,Contract.Evm.Stateful.observe,
-          Contract.Evm.World.transfer,Target.input,Observes] using related
+          Contract.Evm.World.transfer,Target.input,Observes] using! related
   · intro gas enough
     unfold targetObservation
-    rw [metered gas,if_pos enough]
+    rw [metered gas,ite_eq_left enough]
     cases fail <;> rfl
   · intro gas insufficient
     unfold targetObservation
-    rw [metered gas,if_neg (by omega)]
+    rw [metered gas,ite_eq_right (by omega)]
     rfl
 
 theorem updated_other_slot (heap : Heap) (owner : BitVec 160) (value key : Word) (different : key ≠ 0) :
@@ -439,6 +443,6 @@ theorem updated_other_owner (heap : Heap) (owner : BitVec 160) (value other key 
 theorem updated_memory_frame (heap : Heap) (owner : BitVec 160) (value : Word) (offset size : Nat)
     (separate : offset+size ≤ 160 ∨ 192 ≤ offset) :
     (updatedHeap heap owner value).execution.memory.read offset size = heap.execution.memory.read offset size := by
-  exact Memory.read_write_disjoint _ _ _ _ _ (by simpa using separate)
+  exact Memory.read_write_disjoint _ _ _ _ _ (by simpa using! separate)
 
 end Solidity.Pilots.AliasCallRollback

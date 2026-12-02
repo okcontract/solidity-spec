@@ -129,7 +129,7 @@ theorem initialize_word (registry : Registry) (fuel budget : Nat) (heap : Heap)
   have stored := write_word heap (BitVec.ofNat 256 (object.offset index)) 0
     (by simpa [Nat.mod_eq_of_lt bound] using extent)
   simpa only [Object.cell,Nat.mod_eq_of_lt bound,BitVec.toNat_ofNat,Bind.bind,Except.bind,
-    Pure.pure,Except.pure] using congrArg
+    Pure.pure,Except.pure] using! congrArg
       (fun result => result.map fun heap => (heap,budget-32)) stored
 
 theorem initialize_words (registry : Registry) (fuel count start budget : Nat) (heap : Heap)
@@ -155,7 +155,7 @@ theorem initialize_words (registry : Registry) (fuel count start budget : Nat) (
       rw [initialize_word registry fuel budget heap object start
         (represented.arena.represented object member) firstInside firstBudget]
       simp only [Bind.bind,Except.bind]
-      simpa only [middle,show budget-32-32*count = budget-32*(count+1) by omega] using tail
+      simpa only [middle,show budget-32-32*count = budget-32*(count+1) by omega] using! tail
 
 theorem eligible_array (registry : Registry) (fuel : Nat) (pointer : Bool) :
     Defaults.memoryEligible registry (fuel+2) (arrayType pointer) = .ok () := rfl
@@ -173,7 +173,7 @@ theorem initialize_length (heap : Heap) (count budget : Nat)
   unfold Defaults.initializeLength
   rw [reserve_sufficient budget 32 enough]
   simpa only [MemoryOps.allocatedReference,Copy.memoryReference,headerHeap,BitVec.toNat_ofNat,
-    Nat.mod_eq_of_lt bound,Bind.bind,Except.bind,Pure.pure,Except.pure] using
+    Nat.mod_eq_of_lt bound,Bind.bind,Except.bind,Pure.pure,Except.pure] using!
     congrArg (fun result => result.map fun heap => (heap,budget-32)) written
 
 /-- A linear host allowance suffices for every traversal and physical store of

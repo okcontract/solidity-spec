@@ -22,17 +22,17 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install pinned Lean 4.29.0
+      - name: Install pinned Lean 4.36.0
         shell: bash
         run: |
           set -euo pipefail
-          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.29.0'
+          test "$(cat lean-toolchain)" = 'leanprover/lean4:v4.36.0'
           task_tools="$RUNNER_TEMP/solidity-spec-tools"
           mkdir -p "$task_tools/lean" evidence
           (
             cd "$task_tools"
-            curl -fL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.29.0/lean-4.29.0-linux.tar.zst -o lean.tar.zst
-            echo '089f7e513ed3e9436d191f4986330c0b53809c86b5997f5eb7f25550c374fa48  lean.tar.zst' | sha256sum -c -
+            curl -fL --retry 3 https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst -o lean.tar.zst
+            echo '2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb  lean.tar.zst' | sha256sum -c -
             tar --zstd -xf lean.tar.zst --strip-components=1 -C lean
             lean/bin/lean --version
           ) 2>&1 | tee evidence/toolchain.log

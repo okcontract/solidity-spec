@@ -33,6 +33,7 @@ private structure ExpressionDag where
   nodes : Array Json := #[]
   encoded : Std.HashMap String Nat := {}
 
+set_option backward.do.legacy true in
 private def internExpression (term : Lean.Expr) : StateM ExpressionDag Json := do
   -- Metadata is nonsemantic and omitted, as in the original tree encoding.
   if let .mdata _ e := term then return ← internExpression e

@@ -168,7 +168,7 @@ theorem unsigned_exact (width : Width) (value : Rat) (word : BitVec width.bits)
     refine ⟨bounds.1, ?_⟩
     have bound : value.num.toNat < 2 ^ width.bits := by
       have hb : value.num < ((2 ^ width.bits : Nat) : Int) := by
-        simpa only [Int.natCast_pow] using bounds.2.2
+        simpa only [Int.natCast_pow] using! bounds.2.2
       omega
     rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt bound, Int.toNat_of_nonneg bounds.2.1]
   next => cases h
@@ -218,7 +218,7 @@ theorem Expr.unsigned_exact (width : Width) (expr : Expr) (word : BitVec width.b
   cases he : expr.eval with
   | error error => simp [unsigned, he] at h <;> cases h
   | ok value =>
-      have converted : toUnsigned width value = .ok word := by simpa [unsigned, he] using h
+      have converted : toUnsigned width value = .ok word := by simpa [unsigned, he, Bind.bind, Except.bind] using h
       exact ⟨value, rfl, Literal.unsigned_exact width value word converted⟩
 
 theorem Expr.signed_exact (width : Width) (expr : Expr) (word : BitVec width.bits)
@@ -227,7 +227,7 @@ theorem Expr.signed_exact (width : Width) (expr : Expr) (word : BitVec width.bit
   cases he : expr.eval with
   | error error => simp [signed, he] at h <;> cases h
   | ok value =>
-      have converted : toSigned width value = .ok word := by simpa [signed, he] using h
+      have converted : toSigned width value = .ok word := by simpa [signed, he, Bind.bind, Except.bind] using h
       exact ⟨value, rfl, Literal.signed_exact width value word converted⟩
 
 theorem Expr.unsigned_iff (width : Width) (expr : Expr) (word : BitVec width.bits) :

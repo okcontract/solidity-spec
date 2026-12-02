@@ -31,7 +31,7 @@ theorem initializeArrayHeader_packet (reference : Reference)
           | ok filled =>
               rcases writeMemoryValue_word reference _ region padded stored with ⟨word, encoded, _, shape⟩
               have wordEq : word = BitVec.ofNat 256 count := by
-                simpa [WordEncoding, Value.reference, encodeMemory] using encoded.symm
+                simpa [WordEncoding, Value.reference, encodeMemory] using! encoded.symm
               rw [wordEq] at shape
               simp only [stored] at written
               cases advanced : Access.advance reference 32 with
@@ -145,7 +145,7 @@ theorem memoryArray_rep (materialize : Materialize) (correct : MakesValueRep reg
                               (by have minimum := validFrontier_minimum valid; omega)
                               (by rw [header.1, dynamic]; simp)).trans (header.2 dynamic)
                           · intro index contents member
-                            simpa only [dataStart, header.1] using cells index contents member
+                            simpa only [dataStart, header.1] using! cells index contents member
 
 theorem memoryStruct_rep (materialize : Materialize) (correct : MakesValueRep registry materialize)
     (safe : MakesMemoryExtension materialize) (frames : MakesFrame materialize)
@@ -240,7 +240,7 @@ theorem initializeLength_packet (reference : Reference)
       | ok filled =>
           rcases writeMemoryValue_word reference _ region padded stored with ⟨word, encoded, _, shape⟩
           have wordEq : word = BitVec.ofNat 256 count := by
-            simpa [WordEncoding, Value.reference, encodeMemory] using encoded.symm
+            simpa [WordEncoding, Value.reference, encodeMemory] using! encoded.symm
           rw [wordEq] at shape
           simp only [stored] at written
           cases written

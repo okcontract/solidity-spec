@@ -10,7 +10,7 @@ namespace Solidity.Target
 def solidityVersion : String := "0.8.36"
 def referenceCompilerVersion : String := "0.8.36+commit.8a079791"
 def evmVersion : String := "cancun"
-def leanVersion : String := "4.29.0"
+def leanVersion : String := "4.36.0"
 
 /-- Compiler compatibility is scoped to the IR pipeline. Legacy code generation
 can copy aggregate arguments before later argument effects. These settings do

@@ -6,7 +6,10 @@ import Lake
 open Lake DSL
 
 package oksolcSemantics where
-  leanOptions := #[⟨`warningAsError, true⟩]
+  -- Retain the structural elaboration of the reviewed semantics and let
+  -- tactics unfold dependent type indices when matching implicit arguments.
+  leanOptions := #[⟨`warningAsError, true⟩, ⟨`backward.isDefEq.respectTransparency, false⟩,
+    ⟨`backward.do.legacy, true⟩]
 
 @[default_target]
 lean_lib Contract where

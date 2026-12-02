@@ -76,13 +76,13 @@ theorem selected (source : Source) (code : List UInt8) (steps : Nat)
     ∃ cost, Contract.Evm.run code input steps {} = .finished cost (SolidityCall.outcome source input) := by
   by_cases value : AcceptsValue source input
   · by_cases full : 4 + 32 * source.parameters.length ≤ input.calldata.length
-    · simpa only [SolidityCall.outcome, if_pos (show Accepts source input from ⟨value, full, matched⟩)] using
+    · simpa only [SolidityCall.outcome, ite_eq_left (show Accepts source input from ⟨value, full, matched⟩)] using
         returned input sized ⟨value, full, matched⟩
     · have rejected : ¬Accepts source input := fun accepted => full accepted.2.1
-      simpa only [SolidityCall.outcome, if_neg rejected] using
+      simpa only [SolidityCall.outcome, ite_eq_right rejected] using
         truncated input sized header matched value (Nat.lt_of_not_ge full)
   · have rejected : ¬Accepts source input := fun accepted => value accepted.1
-    simpa only [SolidityCall.outcome, if_neg rejected] using paid input sized header matched value
+    simpa only [SolidityCall.outcome, ite_eq_right rejected] using paid input sized header matched value
 
 theorem metered (sources : List Source) (code : List UInt8) (input : Input) (steps cost : Nat)
     (trace : Contract.Evm.run code input steps {} = .finished cost (outcome sources input))

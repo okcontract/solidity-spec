@@ -252,7 +252,7 @@ theorem writeScalar_memory_frame (heap after : Heap) (place : Place)
 theorem storage_boolean_dirty (word : Word) (nonzero : word ≠ 0) (nonone : word ≠ 1) :
     decodeStorage .bool word = .error (.invalidContext "noncanonical storage boolean") := by
   change (if word = 0 then _ else if word = 1 then _ else _) = _
-  rw [if_neg nonzero, if_neg nonone]
+  rw [ite_eq_right nonzero, ite_eq_right nonone]
 
 theorem memory_enum_invalid (identity : Nat) (members : Fin 256) (word : Word)
     (invalid : members.val+1 ≤ word.toNat) :

@@ -49,7 +49,6 @@ theorem eval_embed (e : Condition) (variables : Layout) (source : SolidityFuncti
       | ok word =>
           change Except.ok (word != (0#256)) = Except.ok (decide (word ≠ 0#256))
           congr 1
-          simp [bne, Bool.beq_eq_decide_eq]
   | compare op a b =>
       simp only [embed, Core.Expr.eval, expression, Condition.eval]
       cases SolidityStorage.expression variables source input cells a with

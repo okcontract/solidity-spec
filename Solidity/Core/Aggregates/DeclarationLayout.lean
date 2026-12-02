@@ -93,7 +93,7 @@ theorem declarationItems_valid
                         have prior := ih continued
                         simp only [continued] at computed
                         cases computed
-                        refine ⟨?_, geometry_cons prior.2 (by simpa only [sized] using fits)⟩
+                        refine ⟨?_, geometry_cons prior.2 (by simpa only [sized] using! fits)⟩
                         simp only [List.map_cons, prior.1]
                         simp [StorageDeclaration.stored, kind]
 

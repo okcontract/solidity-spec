@@ -43,11 +43,11 @@ theorem metered_of_run (code input fuel state cost result gas)
         split
         · rw [ih after rest (gas - c) hr]
           by_cases enough : rest ≤ gas - c
-          · simp only [if_pos enough, if_pos (show c + rest ≤ gas by omega)]
+          · simp only [ite_eq_left enough, ite_eq_left (show c + rest ≤ gas by omega)]
             congr 1 <;> omega
-          · simp only [if_neg enough, if_neg (show ¬ c + rest ≤ gas by omega)]
+          · simp only [ite_eq_right enough, ite_eq_right (show ¬ c + rest ≤ gas by omega)]
         · rename_i hc
-          rw [if_neg (by omega)]
+          rw [ite_eq_right (by omega)]
     | halt c out =>
       simp [run, hs] at h
       obtain ⟨rfl, rfl⟩ := h

@@ -33,7 +33,7 @@ theorem paid_success : observation paid input world ⟨1, 2⟩ 100 107 =
     ⟨.returned, Contract.Interaction.wordBytes 7,
       { world with balances := fun address =>
           if address = 1 then 87 else if address = 2 then 22 else 9 }, 7⟩ := by
-  rw [observation, if_pos (by decide), outcome_accepts paid input accepted]
+  rw [observation, ite_eq_left (by decide), outcome_accepts paid input accepted]
   change Observation.mk .returned _ (world.transfer 1 2 13) _ = _
   congr 1
   simp [World.transfer, world]
@@ -43,7 +43,7 @@ theorem paid_success : observation paid input world ⟨1, 2⟩ 100 107 =
 /-- A self-call must not debit and then credit the same account twice. -/
 theorem paid_self_call : observation paid input world ⟨2, 2⟩ 100 107 =
     ⟨.returned, Contract.Interaction.wordBytes 7, world, 7⟩ := by
-  rw [observation, if_pos (by decide), outcome_accepts paid input accepted]
+  rw [observation, ite_eq_left (by decide), outcome_accepts paid input accepted]
   rfl
 
 theorem nonpayable_rollback : observation rejected input world ⟨1, 2⟩ 100 107 =
@@ -52,12 +52,12 @@ theorem nonpayable_rollback : observation rejected input world ⟨1, 2⟩ 100 10
     intro valid
     have := valid.1
     simp [AcceptsValue, rejected, input] at this
-  rw [observation, if_pos (by decide), outcome_rejects rejected input invalid]
+  rw [observation, ite_eq_left (by decide), outcome_rejects rejected input invalid]
 
 theorem panic_rolls_back_value : observation panic input world ⟨1, 2⟩ 100 107 =
     ⟨.reverted, Contract.panic 0x11, world, 7⟩ := by
   have valid : Accepts panic input := accepted
-  rw [observation, if_pos (by decide), outcome_accepts panic input valid]
+  rw [observation, ite_eq_left (by decide), outcome_accepts panic input valid]
   rfl
 
 theorem out_of_gas_rolls_back_value : observation paid input world ⟨1, 2⟩ 100 99 =

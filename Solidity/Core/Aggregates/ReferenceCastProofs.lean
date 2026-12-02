@@ -91,7 +91,6 @@ private theorem readPrefixByte_iff : readPrefixByte registry fuel heap source in
               · simp [zero] at finished
   · rintro ⟨child, selected, value, read, rfl⟩
     simp only [selected, Bind.bind, Except.bind, read, ↓reduceIte, Pure.pure, Except.pure]
-    rfl
 
 /-- The bytes packet is exactly the sequence of physical used-cell reads in
 increasing index order. This covers storage, memory and admitted calldata views. -/

@@ -44,7 +44,7 @@ theorem execute_prefix
       cases changed : Machine.step physicalBackend registry ⟨aggregateFuel+2,none⟩ program (choices.headD 0) initial with
       | done observation =>
           rw [changed] at safe
-          simpa only [Execution.run,changed,PrefixRep] using safe
+          simpa only [Execution.run,changed,PrefixRep] using! safe
       | suspended current => rw [changed] at safe; cases safe
       | next after =>
           simpa only [Execution.run,changed,PrefixRep] using (show ConfigurationRep registry program initial ∧
@@ -57,7 +57,7 @@ theorem execute_prefix
       cases changed : Machine.step physicalBackend registry ⟨aggregateFuel+2,none⟩ program (choices.headD 0) initial with
       | done observation =>
           rw [changed] at safe
-          simpa only [Execution.run,changed,PrefixRep] using safe
+          simpa only [Execution.run,changed,PrefixRep] using! safe
       | suspended current => rw [changed] at safe; cases safe
       | next after =>
           rw [changed] at safe

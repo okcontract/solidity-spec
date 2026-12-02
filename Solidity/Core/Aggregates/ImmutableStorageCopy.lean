@@ -154,7 +154,7 @@ theorem copyImmutableScalars_iff :
               Slot.write heap data.region (data.address+BitVec.ofNat 256 index) word) before = .ok next :=
           (CopyFold.iff_foldlM _ (fun _ _ _ => immutableWord_iff) _ _ _).mpr ⟨_, copied⟩
         simp only [Bind.bind, Except.bind] at body
-        simp only [if_neg (by omega : ¬(bytes = 0 ∨ 32 < bytes)), Bind.bind, Except.bind,
+        simp only [ite_eq_right (by omega : ¬(bytes = 0 ∨ 32 < bytes)), Bind.bind, Except.bind,
           reserved, position, body, Pure.pure, Except.pure]
 
 inductive ImmutableBytesRule (registry : Registry) (fuel budget : Nat) (source target : Place) :
@@ -269,13 +269,13 @@ theorem immutableArrayCopy_iff {copy : StorageCopyCall} {child : CopyRelation}
     | scalars _ count _ _ _ _ _ _ length bounded reserved resized _ sized copied =>
         have chosen : ¬((storageBytes element).isSome && decide (MemoryOps.maximumMemory < count)) = true := by simpa using bounded
         simp only [length, Bind.bind, Except.bind]
-        rw [if_neg chosen]
+        rw [ite_eq_right chosen]
         simp only [Pure.pure, Except.pure, reserved, resized, sized]
         exact copyImmutableScalars_iff.mpr ⟨_, copied⟩
     | references _ count _ _ _ _ _ length bounded reserved resized _ sized copied =>
         have chosen : ¬((storageBytes element).isSome && decide (MemoryOps.maximumMemory < count)) = true := by simpa using bounded
         simp only [length, Bind.bind, Except.bind]
-        rw [if_neg chosen]
+        rw [ite_eq_right chosen]
         simp only [Pure.pure, Except.pure, reserved, resized, sized]
         exact (CopyFold.iff_foldlM _ (fun _ _ _ => immutableArrayChild_iff law) _ _ _).mpr ⟨_, copied⟩
 

@@ -36,7 +36,7 @@ theorem written_value_progress (config : Config Unit EmptyKey)
     simp only [written,Bind.bind,Except.bind,readback,Machine.next,PrimitiveRep,StepRep]
     refine ⟨(context.replace_state stateRep invocation).value ?_,by trivial,?_⟩
     · simpa only [typeEq] using (DatumRep.atom represented)
-    · dsimp; omega
+    · omega
 
 theorem commit_plain_progress (config : Config Unit EmptyKey)
     (context : EvaluationContext registry program objects environment config.state config.entry stack (.value type))
@@ -86,7 +86,7 @@ theorem commit_compound_progress (config : Config Unit EmptyKey)
       (Machine.commit physicalBackend registry ⟨fuel+2,none⟩ config destination datum (some code) stack) := by
   obtain ⟨right,rfl,rightType,rightRep⟩ := right.atom_of_supported (.inl rightSupported)
   obtain ⟨old,read,oldRep,oldType⟩ := TargetWrites.readTarget_total physicalBackend context.stateRep target fuel
-  simpa only [Machine.commit,Datum.asAtom,token,Bool.not_true,read,Bind.bind,Except.bind,Pure.pure,Except.pure] using
+  simpa only [Machine.commit,Datum.asAtom,token,Bool.not_true,read,Bind.bind,Except.bind,Pure.pure,Except.pure] using!
     compound_written_progress config context target typeReady oldType rightType leftSupported rightSupported allowed
 
 end Solidity.Execution.Safety

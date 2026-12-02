@@ -25,7 +25,7 @@ The gate also runs independently:
 python3 scripts/check_theorems.py --output /tmp/new-theorem-audit
 ```
 
-An optional `--lean-bin /path/to/lean-4.29.0/bin` selects installed binaries.
+An optional `--lean-bin /path/to/lean-4.36.0/bin` selects installed binaries.
 The output directory must be new; omitting it creates a temporary directory.
 Raw audit/build output, process exit codes and input identities are retained.
 Each root must be a theorem. Its complete logical dependency closure must be

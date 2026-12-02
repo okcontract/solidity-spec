@@ -59,7 +59,7 @@ theorem procedure_simulates (store : Core.Store Ref Place State) (registry : Reg
           intro caller mode stack entry
           have path := expressions_return_prefix _ _ _ reads values state frame.represented answers calculated
             (.call caller mode (returnBinders 0 (environmentTypes answers)) :: stack) entry
-          simpa only [procedure, procedureState_empty] using path.trans
+          simpa only [procedure, procedureState_empty] using! path.trans
             (explicitReturn_prefix (backend store) registry table state entry caller mode stack answers 0 typed)
   | revert bytes =>
       exact ⟨.failed (.revert bytes), ⟨rfl, fun _ _ _ _ => failed_executes (choice := 0) rfl rfl⟩, rfl⟩
@@ -85,7 +85,7 @@ theorem procedure_simulates (store : Core.Store Ref Place State) (registry : Reg
             (.declare [some (expressionBinder value (environmentTypes environment).length)] (some (frameExpression value)))
             (declare_prefix state after _ _ (.atom (scalar _ answer)) interpreted declared)
             (by intro final rest caller arithmetic; rw [shape]; rfl) traced
-          simpa only [procedure, ProcedureEffect.prepend_nil] using result
+          simpa only [procedure, ProcedureEffect.prepend_nil] using! result
   | assign var value next ih =>
       have interpreted := frameExpression_left store registry table state environment frame.represented value
       cases calculated : value.eval (Core.FrameRef.read (store.read state.external) environment) .leftFirst with

@@ -101,10 +101,10 @@ theorem metered_of_run (step : σ → Step σ α) (fuel state used needed result
         split
         · rw [ih after rest need (gas - c) hr]
           by_cases enough : need ≤ gas - c
-          · rw [if_pos enough, if_pos (by omega)]
+          · rw [ite_eq_left enough, ite_eq_left (by omega)]
             congr 1 <;> omega
-          · rw [if_neg enough, if_neg (by omega)]
-        · rw [if_neg (by omega)]
+          · rw [ite_eq_right enough, ite_eq_right (by omega)]
+        · rw [ite_eq_right (by omega)]
     | halt c out =>
       simp [run, hs] at h
       obtain ⟨rfl, rfl, rfl⟩ := h

@@ -117,7 +117,8 @@ def main():
         'set_option format.width 100', 'set_option pp.universes true',
         *['#audit_semantics_theorem ' + root['name'] for root in roots], ''])
     (output / 'Audit.lean').write_text(source)
-    env = dict(os.environ, LEAN_NUM_THREADS='4')
+    env = os.environ.copy()
+    env.setdefault('LEAN_NUM_THREADS', '4')
     lake = str(args.lean_bin / 'lake') if args.lean_bin else 'lake'
     if args.lean_bin:
         env['PATH'] = str(args.lean_bin) + os.pathsep + env.get('PATH', '')
@@ -127,7 +128,7 @@ def main():
     statuses = {}
     for label, command in commands:
         with (output / (label + '.stdout')).open('wb') as stdout, (output / (label + '.stderr')).open('wb') as stderr:
-            process = subprocess.run(command, cwd=PACKAGE, env=dict(env, LEAN_NUM_THREADS='1' if label == 'audit' else '4'),
+            process = subprocess.run(command, cwd=PACKAGE, env=dict(env, LEAN_NUM_THREADS='1') if label == 'audit' else env,
                                      stdout=stdout, stderr=stderr, timeout=3600)
         statuses[label] = process.returncode
         (output / 'processes.json').write_text(json.dumps(statuses, indent=2) + '\n')

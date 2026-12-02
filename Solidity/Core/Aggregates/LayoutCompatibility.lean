@@ -52,8 +52,8 @@ theorem legacy_allocation_checked (position : Location) (type : StorageType)
   have dimensions : 0 < (StorageType.byteSize type) ∧ (StorageType.byteSize type) ≤ 32 ∧ 0 < (1 : Nat) ∧
       ((1 : Nat) = 1 ∨ (StorageType.byteSize type) = 32) := by cases type <;> decide
   unfold allocateStorage
-  rw [if_pos dimensions]
+  rw [ite_eq_left dimensions]
   dsimp only
-  rw [right, if_pos bounded, left]
+  rw [right, ite_eq_left bounded, left]
 
 end Solidity.Aggregates

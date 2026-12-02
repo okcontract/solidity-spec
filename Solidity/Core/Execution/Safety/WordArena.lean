@@ -129,7 +129,7 @@ theorem Represents.index_outside (represented : Represents heap object) (outside
     Access.index registry fuel heap (object.place heap pointer) index = .error (.panic 0x32) := by
   have length := represented.length pointer
   simp only [Access.index, Access.sourceLength, length, Bind.bind, Except.bind]
-  simp [Object.place, Object.reference, Copy.memoryReference, outside]
+  simp [Object.place, Object.reference, Copy.memoryReference, outside] <;> rfl
 
 theorem snapshot_allocationContext (valid : MemoryOps.validAllocationContext heap = true)
     (above : 96 ≤ destination) (packet : List UInt8) :

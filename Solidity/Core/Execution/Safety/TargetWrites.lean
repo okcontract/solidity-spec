@@ -190,7 +190,7 @@ theorem assignmentResult_total (stateRep : StateRep program objects environment 
           scalar_reference_none scalar,casted],represented,typeEq⟩
       · obtain ⟨value,read,represented,typeEq⟩ := SupportedReads.local_total stateRep bound typeReady
         exact ⟨value,by simpa only [Machine.assignmentResult,Effects.assignmentResult,WordArena.arrayType,
-          isReference,referenceLocation,Option.isSome_some,↓reduceIte] using read,represented,typeEq⟩
+          isReference,referenceLocation,Option.isSome_some,↓reduceIte] using! read,represented,typeEq⟩
   | heap physical =>
       obtain ⟨value,casted,represented,typeEq⟩ := scalarCast_total sourceRep ready rfl
       exact ⟨value,by simp [Machine.assignmentResult,Effects.assignmentResult,Captured.type,heapTarget_type physical,

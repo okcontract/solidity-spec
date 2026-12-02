@@ -15,7 +15,7 @@ theorem stale_head_rejected (reference : Reference) (guard : ReferenceGuard)
     checkGuards heap {reference with guards := guard :: rest} =
       .error (.undefinedBehavior "dangling storage reference after element removal") := by
   apply checkGuards_head_error
-  simp [checkGuard, history, stale, Bind.bind, Except.bind, Pure.pure, Except.pure]
+  simp [checkGuard, history, stale, Bind.bind, Except.bind, Pure.pure, Except.pure] <;> rfl
 
 theorem removed_capture_rejected (heap : Heap) (reference : Reference)
     (index first stop : Nat) (bytes : Bool) (removed : first ≤ index ∧ index < stop) :
@@ -37,7 +37,7 @@ theorem layout_head_rejected (reference : Reference) (guard : ReferenceGuard)
     checkGuards heap {reference with guards := guard :: rest} =
       .error (.undefinedBehavior "dangling bytes reference after layout transition") := by
   apply checkGuards_head_error
-  simp [checkGuard, history, same, captured, stale, Bind.bind, Except.bind, Pure.pure, Except.pure]
+  simp [checkGuard, history, same, captured, stale, Bind.bind, Except.bind, Pure.pure, Except.pure] <;> rfl
 
 theorem relocated_capture_rejected (heap : Heap) (reference : Reference) (index : Nat) :
     checkGuards (heap.moveLayout reference.region reference.address)

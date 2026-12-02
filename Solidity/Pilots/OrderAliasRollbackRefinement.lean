@@ -55,7 +55,7 @@ theorem refines (represented : WordArena.Represents heap AliasCallRollback.objec
   refine ⟨_,used,needed,execution,bounded,?_,?_,?_⟩
   · intro gas enough
     unfold targetObservation Contract.Evm.Stateful.runMetered
-    rw [metered gas,if_pos enough]
+    rw [metered gas,ite_eq_left enough]
     rcases final with ⟨exitValue,finalState⟩
     dsimp only at exit storage
     subst exitValue
@@ -66,11 +66,11 @@ theorem refines (represented : WordArena.Represents heap AliasCallRollback.objec
       first | exact related | exact related.updated context.self value
   · intro gas insufficient
     unfold targetObservation Contract.Evm.Stateful.runMetered
-    rw [metered gas,if_neg (by omega)]
+    rw [metered gas,ite_eq_right (by omega)]
     rfl
   · intro gas enough failed
     unfold targetObservation Contract.Evm.Stateful.runMetered
-    rw [metered gas,if_pos enough]
+    rw [metered gas,ite_eq_left enough]
     rcases final with ⟨exitValue,finalState⟩
     dsimp only at exit
     subst exitValue

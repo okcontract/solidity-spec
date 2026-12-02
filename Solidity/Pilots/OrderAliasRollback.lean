@@ -56,7 +56,6 @@ theorem add_word (left right : Word) :
     simp only [Core.unsigned, show (31 : Core.Width).bits = 256 from rfl,
       show (Core.ArithmeticMode.checked == Core.ArithmeticMode.unchecked) = false from rfl,
       Bool.false_or,decide_eq_true_eq]
-    rfl
   rw [equation]
   split <;> simp [Effects.liftCore,Effects.failureOfBytes_panic]
 

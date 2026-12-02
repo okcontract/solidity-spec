@@ -97,7 +97,7 @@ theorem runtime_frame (source : Source) (code : List UInt8) (input : Input)
     executeCall world ctx input fuel gas =
       ⟨.returned, source.returnBytes input, world, gas - cost⟩ := by
   simp only [executeCall, installed, metered_runtime source code input steps cost trace fuel gas enoughSteps,
-    if_pos enoughGas, observeCall]
+    ite_eq_left enoughGas, observeCall]
   simp [World.transfer, show input.value = 0#256 from valid.1]
 
 /-- Unchecked artifact acceptance includes a nonempty calling domain, execution of the

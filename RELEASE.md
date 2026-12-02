@@ -2,7 +2,14 @@
 
 Solidity Spec is a standalone Lean package targeting Solidity 0.8.36, its IR pipeline and Cancun.
 `target.json` fixes both optimizer configurations (off and on with 200 runs).
-The toolchain is pinned to Lean 4.29.0 in `lean-toolchain`.
+The toolchain is pinned to Lean 4.36.0 in `lean-toolchain`.
+
+The port from `6139896` retains all 85 theorem names and their kernel
+statement hashes. Lean 4.36 prints 65 statements differently and changes
+the permitted transitive axioms recorded for 21 roots. The global axiom
+policy and the Solidity and EVM target settings are the same. The release
+checker audits each root and binds its imported source definitions.
+The accompanying paper describes the original Lean 4.29 release.
 
 From the repository root:
 
@@ -23,7 +30,7 @@ then freshly rechecks these proof closures sequentially with
 - `Solidity.Pilots.OrderAliasRollbackTests`
 - `Solidity.Conformance.ScalarMachineTests`
 
-For an explicit installation, prepend the Lean 4.29.0 `bin` directory to
+For an explicit installation, prepend the Lean 4.36.0 `bin` directory to
 `PATH` so Lake and the fresh kernel checker use the same toolchain.
 `make check` runs only the build. The package uses Lean's bundled `Std` and
 requires no external Lean packages. Manifest checks require Python 3's standard
