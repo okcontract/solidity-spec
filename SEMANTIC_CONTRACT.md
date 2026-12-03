@@ -148,6 +148,14 @@ Both charge the base, per-word and memory-expansion costs. Each selects its
 own input buffer and writes zero beyond the end of that buffer.
 [Reference instructions](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/environment.py)
 
+BALANCE, EXTCODESIZE and EXTCODEHASH take the low 160 bits of the operand.
+The interpreter charges 2,600 gas for a cold account and 100 for a warm one,
+then carries the updated access set in the frame snapshot. It checks the
+representation bounds of the account fields before converting them. An empty
+account has a zero code hash. A funded account with empty code has the Keccak
+hash of the empty byte string. [EIP-1052](https://eips.ethereum.org/EIPS/eip-1052)
+and [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929).
+
 The chain supplies an authenticated header/history and an admitted transaction.
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
 pinned execution specification (including blob version and count restrictions,
