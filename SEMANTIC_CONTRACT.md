@@ -197,6 +197,12 @@ conditional reasoning, not closed Solidity semantics.
 
 ## Refinement obligation
 
+The ordered message observer records admitted child entries, their nested
+actions and terminal exits before continuing in the caller. Calls made inside
+a later-reverted frame remain observable. An unsupported instruction or
+exhausted execution cannot yield a completed observation.
+
+
 For an admitted source bundle/settings, exact bound creation/runtime artifact,
 related initial representations and an admissible environment/profile, every
 completed target trace must have a permitted source trace related by

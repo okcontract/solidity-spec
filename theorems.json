@@ -1400,6 +1400,42 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "Solidity.Conformance.MessageTrace.scheduled_at",
+      "module": "Solidity.Conformance.MessageTrace",
+      "contract": "A call instruction consults its child scheduler only at the admitted child.",
+      "expectedStatement": "\u2200 (code : List.{0} UInt8) (i : Contract.Evm.MessageOpcode.Invocation) (p : Contract.Evm.MessageOpcode.Parent)\n  (f g : Contract.Evm.MessageOpcode.Child \u2192 Contract.Evm.MessageCall.Exit Contract.Evm.MessageOpcode.Accounts),\n  (\u2200 (a : Contract.Evm.MessageOpcode.Arguments) (b : Contract.Evm.MessageCall.Budget),\n      Eq.{1} (Solidity.Conformance.MessageTrace.entered code i p) (some.{0} (Prod.mk.{0, 0} a b)) \u2192\n        Eq.{1} (f (Contract.Evm.MessageOpcode.child i.ctx p a b)) (g (Contract.Evm.MessageOpcode.child i.ctx p a b))) \u2192\n    Eq.{1} (Contract.Evm.MessageOpcode.step code f i.ctx p) (Contract.Evm.MessageOpcode.step code g i.ctx p)",
+      "kernelStatementSha256": "dd28720ae6914639e917b073f157e4bbeae24faf1116d6805709f15fc140dfde",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "Solidity.Conformance.MessageTrace.append_scheduled",
+      "module": "Solidity.Conformance.MessageTrace",
+      "contract": "A completed admitted call appends its entry, child actions and exit before every action in the resumed parent.",
+      "expectedStatement": "\u2200 (fuel : Nat) (code : List.{0} UInt8) (i : Contract.Evm.MessageOpcode.Invocation)\n  (p : Contract.Evm.MessageOpcode.Parent) (a : Contract.Evm.MessageOpcode.Arguments)\n  (b : Contract.Evm.MessageCall.Budget) (next : Contract.Evm.MessageOpcode.Parent) (stopped : Solidity.Observation.Halt)\n  (inside rest : List.{0} Solidity.Observation.Action),\n  Eq.{1} (Contract.Evm.MessageOpcode.callOpcode (Option.getD.{0} (getElem?.{0, 0, 0} code p.machine.pc) 0)) true \u2192\n    Eq.{1} (Solidity.Conformance.MessageTrace.entered code i p) (some.{0} (Prod.mk.{0, 0} a b)) \u2192\n      Eq.{1}\n          (Contract.Evm.MessageOpcode.step code\n            (Solidity.Conformance.MessageTrace.childRun.{1} (Contract.Evm.MessageOpcode.runCode fuel)\n              Contract.Evm.MessageCall.Exit.unsupported (Option.getD.{0} (getElem?.{0, 0, 0} code p.machine.pc) 0) i)\n            i.ctx p)\n          (Contract.Evm.MessageOpcode.Outcome.next next) \u2192\n        Eq.{1}\n            (Solidity.Conformance.MessageTrace.halt\n              (Solidity.Conformance.MessageTrace.childRun.{1} (Contract.Evm.MessageOpcode.runCode fuel)\n                Contract.Evm.MessageCall.Exit.unsupported (Option.getD.{0} (getElem?.{0, 0, 0} code p.machine.pc) 0) i\n                (Contract.Evm.MessageOpcode.child i.ctx p a b)))\n            (some.{0} stopped) \u2192\n          Eq.{1}\n              (Solidity.Conformance.MessageTrace.childRun.{1} (Solidity.Conformance.MessageTrace.actions fuel) none.{0}\n                (Option.getD.{0} (getElem?.{0, 0, 0} code p.machine.pc) 0) i\n                (Contract.Evm.MessageOpcode.child i.ctx p a b))\n              (some.{0} inside) \u2192\n            Eq.{1} (Solidity.Conformance.MessageTrace.actions fuel code i next) (some.{0} rest) \u2192\n              Eq.{1} (Solidity.Conformance.MessageTrace.actions (HAdd.hAdd.{0, 0, 0} fuel 1) code i p)\n                (some.{0}\n                  (HAppend.hAppend.{0, 0, 0}\n                    (HAppend.hAppend.{0, 0, 0}\n                      (List.cons.{0}\n                        (Solidity.Conformance.MessageTrace.entryAction\n                          (Option.getD.{0} (getElem?.{0, 0, 0} code p.machine.pc) 0) i\n                          (Contract.Evm.MessageOpcode.child i.ctx p a b))\n                        inside)\n                      (List.cons.{0} (Solidity.Observation.Action.leaveCall stopped) List.nil.{0}))\n                    rest))",
+      "kernelStatementSha256": "6248e711b6c601fbd9cc2c761c29fa092fdc9caabea405562edda88c6ef3e695",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "Solidity.Conformance.MessageTrace.completed",
+      "module": "Solidity.Conformance.MessageTrace",
+      "contract": "A completed observed frame has both a modeled terminal halt and the ordered action list of the reached execution.",
+      "expectedStatement": "\u2200 (fuel : Nat) (code : List.{0} UInt8) (i : Contract.Evm.MessageOpcode.Invocation)\n  (p : Contract.Evm.MessageOpcode.Parent) (stopped : Solidity.Observation.Halt)\n  (trace : List.{0} Solidity.Observation.Action),\n  Eq.{1} (Solidity.Conformance.MessageTrace.observed fuel code i p) (some.{0} (Prod.mk.{0, 0} stopped trace)) \u2192\n    Eq.{1} (Solidity.Conformance.MessageTrace.halt (Contract.Evm.MessageOpcode.runCode fuel code i p))\n        (some.{0} stopped) \u2227\n      Eq.{1} (Solidity.Conformance.MessageTrace.actions fuel code i p) (some.{0} trace)",
+      "kernelStatementSha256": "db3b365a75357a53cfa008b22241d61637f311c04ebc3b8b5dd00601d5496af4",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1440,6 +1476,7 @@
     "Solidity/ABI.lean": "bbbbe162f71b111cc1121a5927e6e0d610efdbdba0026de4dbcec57890d3f95b",
     "Solidity/Call.lean": "1b9512ed281ba212f9599584ffa6aa2abffcb4ea95e366bd5fb94435e84f921f",
     "Solidity/Checked.lean": "b7b1a7f5986a4a466098334cb41ca2cb39600d42b5f32e9b2d7d247b68fbe797",
+    "Solidity/Conformance/MessageTrace.lean": "bbd11e63b3bef3b89672abe7bb956a882a9cc1c50fb70a6cd4532a5998476cd8",
     "Solidity/Contract.lean": "bdb580cab55e1d3f89b7fc1bbf2e7d0834fe4c3e3ffac20644a33f88797720a3",
     "Solidity/Core/Aggregates/Access.lean": "f888739fdea94ab813ca1ea7ebe2d6b9790b8c650276155d1244fd2e3abf693b",
     "Solidity/Core/Aggregates/Contents.lean": "e2a1ce0005b423439c36f8ab65e83e6bc95a53d4b11506531a4e0951563d6caa",
@@ -1581,6 +1618,7 @@
     "Solidity/Frontend/Resolved.lean": "7d37627844907269bf5281dff6c20b19992be5e78ad3cd4e7deff4776b16cf70",
     "Solidity/Frontend/StringLiteral.lean": "c719927f086361b5f0f3f11c7dabd2c51a105523778e7e4b588199be09b04f54",
     "Solidity/Function.lean": "329086e6c20b8dd84561c1755f3e5f13c3370aa97c728d523e861140ac1f4ad1",
+    "Solidity/Observation.lean": "dba4ce509fd979b9cbd2aa9babf8731e1a63178797c7ec79ab82a63b3ea3e24b",
     "Solidity/Pilots/AliasCallRollback.lean": "87dbfad8a6f0ea30faa838b84dce672c2ca3cb80d1b40f185d07e873396ee65b",
     "Solidity/Pilots/AliasCallRollbackGroupTests.lean": "d4df5a30d7de130fb39a002432e696d91541a60c9081d1c06672372a5fa2a7c9",
     "Solidity/Pilots/AliasCallRollbackResourceTests.lean": "e0923b02b547a371c2bf868782329d0287ff3032b1fb09d8aeec61a0695305a1",

@@ -5,6 +5,7 @@
 import Contract.Evm.MessageCreation
 import Contract.Evm.GasPrefix
 import Contract.Evm.ForeignOpcode
+import Solidity.Conformance.MessageTrace
 namespace Solidity.Conformance.MessageOpcodeTests
 open Contract.Evm Contract.Evm.MessageOpcode
 
@@ -198,5 +199,21 @@ example (s : Contract.Interaction.State) (b : MessageCall.Budget) (reached : Acc
     AdmissibleReply .call s b (.returned reached [] b.entered) := by
   exact ⟨Nat.le_refl _, fits, by simp [writable]⟩
 end ExternalEnvironment
+
+namespace OrderedActions
+open Solidity.Conformance.MessageTrace
+
+-- The child has empty code. The caller executes both opcodes before reverting.
+private def emptyCall : List UInt8 := [0x5f,0x5f,0x5f,0x5f,0x5f,0x60,0x21,0x61,3,0xe8,0xf1,0x50]
+private def emptyStatic : List UInt8 := [0x5f,0x5f,0x5f,0x5f,0x60,0x21,0x61,3,0xe8,0xfa,0x50]
+private def program := emptyCall ++ emptyStatic ++ [0x5f,0x5f,0xfd]
+private def msg : Child := ⟨Accounts.beginTransaction {code := fun a => if a = 32 then program else []}
+  ⟨fun _ _ => 0, fun _ _ => false, 0⟩ (fun _ => false),100,32,0,[],0,false,30000⟩
+
+example : Solidity.Conformance.MessageTrace.observed 64 program msg.invocation msg.start = some (.reverted [], [
+    .enterCall .call 32 33 33 0 [], .leaveCall (.returned []),
+    .enterCall .staticcall 32 33 33 0 [], .leaveCall (.returned [])]) := rfl
+example : Solidity.Conformance.MessageTrace.observed 1 program msg.invocation msg.start = none := rfl
+end OrderedActions
 
 end Solidity.Conformance.MessageOpcodeTests
