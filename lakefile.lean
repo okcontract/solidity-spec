@@ -24,7 +24,7 @@ lean_lib Contract where
     `Contract.Evm.Storage, `Contract.Evm.StorageFrames, `Contract.Evm.Subset,
     `Contract.Export.Keccak, `Contract.Interaction.Basic, `Contract.Interaction.Bytes,
     `Contract.Interaction.Calls, `Contract.Interaction.CodeHash, `Contract.Interaction.Creation,
-    `Contract.Interaction.Eval, `Contract.Interaction.MemoryProofs, `Contract.Interaction.WordPower,
+    `Contract.Interaction.Eval, `Contract.Interaction.FunctionPruning, `Contract.Interaction.MemoryProofs, `Contract.Interaction.WordPower,
     `Contract.Interaction.World, `Contract.Language.Basic, `Contract.Language.Word,
     `Contract.Proofs.Words, `Contract.Semantics.Eval, `Contract.Yul.Expression].map Glob.one
 

@@ -1484,6 +1484,18 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "Contract.Interaction.FunctionPruning.prune",
+      "module": "Contract.Interaction.FunctionPruning",
+      "contract": "Removing unreferenced helpers preserves the complete structured interpreter result for every oracle, fuel, state and closed entry block when all retained helper bodies call retained names.",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "expectedStatement": "\u2200 (keep : String \u2192 Bool) (helpers : List.{0} Contract.Interaction.Function),\n  (\u2200 (f : Contract.Interaction.Function),\n      Membership.mem.{0, 0} helpers f \u2192\n        Eq.{1} (keep f.name) true \u2192 Contract.Interaction.FunctionPruning.Closed keep f.body) \u2192\n    \u2200 (oracle : Contract.Interaction.Oracle) (fuel : Nat) (s : Contract.Interaction.State)\n      (code : List.{0} Contract.Interaction.Stmt),\n      Contract.Interaction.FunctionPruning.Closed keep code \u2192\n        Eq.{1} (Contract.Interaction.run oracle (Contract.Interaction.FunctionPruning.retain keep helpers) fuel s code)\n          (Contract.Interaction.run oracle helpers fuel s code)",
+      "kernelStatementSha256": "9bf703e2d1729a3f002e82fa72216b4a94e150655ca628ec590acffd0bce5416"
     }
   ],
   "sourceClosure": {
@@ -1513,6 +1525,7 @@
     "Contract/Interaction/CodeHash.lean": "3de3843c64d9aabd55ae65e2317c8330eadb7ad46721457f9a732934e3970473",
     "Contract/Interaction/Creation.lean": "89eb8b4e3a8e0c10fe71eba830b66313d9f09008fb9e5d2494c196f319599623",
     "Contract/Interaction/Eval.lean": "06f953e3a2370c3cef98b875fbe27ce4a2b8e969770fc221faf2798da2b02c3b",
+    "Contract/Interaction/FunctionPruning.lean": "e2cc2b5c76068b4b22df606f657119be41189066d6857b55fd3220cd8e6485bb",
     "Contract/Interaction/MemoryProofs.lean": "e40cb5ec31474afd1d9ecc307031c3f590e6408d4cad77fe478886399f403464",
     "Contract/Interaction/WordPower.lean": "3ec761528c5d101ee4a749c478e667c4ce307607ca99f1c1bd60983d7125e5d3",
     "Contract/Interaction/World.lean": "38c36f16551a2ff5443d8cb7969863ea4da0b04fdaa328f14d9f4040d45f6640",
@@ -1692,7 +1705,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "1ecc0cff2f5864b042be70f7c7f02f276f369f0b9a75ae18b46f2238f9541082",
+    "lakefile.lean": "b2d3790949c0e44de4b6c9fd06a398b63d280c1fb9788b42f88635a9eda9ca84",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

@@ -233,3 +233,13 @@ termination or infinite-trace claim. Full transaction settlement, consensus,
 networking and cryptographic security are outside this profile. Cryptographic
 functions still require concrete functional meanings; Keccak injectivity is
 not assumed.
+
+### Unused internal functions
+
+`Contract.Interaction.FunctionPruning.prune` permits deleting internal functions
+when every call from the entry block and every retained helper refers to a kept
+name. The check follows both branches, loop bodies and loop post blocks.
+For each fuel, initial state and external oracle, the two executions have the
+same result, including effects, abrupt control, errors and resource exhaustion.
+A compiler client must establish the retained declarations and the use condition
+for its actual input.
