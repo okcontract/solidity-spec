@@ -144,6 +144,14 @@ faults in static execution. Delegation retains the caller's storage owner.
 A reverted child restores transient writes together with its other frame
 effects. [EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)
 
+BALANCE, EXTCODESIZE and EXTCODEHASH take the low 160 bits of the operand.
+The interpreter charges 2,600 gas for a cold account and 100 for a warm one,
+then carries the updated access set in the frame snapshot. It checks the
+representation bounds of the account fields before converting them. An empty
+account has a zero code hash. A funded account with empty code has the Keccak
+hash of the empty byte string. [EIP-1052](https://eips.ethereum.org/EIPS/eip-1052)
+and [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929).
+
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
 pinned execution specification (including blob version and count restrictions,
 fee affordability, nonce, intrinsic gas and block limits). This project does

@@ -121,4 +121,24 @@ example : result (run parent [0x60,7,0x5f,0x5d,0x5f,0x5f,0xfd] 30000) =
     some (Contract.Interaction.wordBytes 0,0,0) := by decide +kernel
 end Transient
 
+namespace AccountReads
+private def world : World := { balances := fun a => if a = 34 then 7 else 0 }
+private def base := Accounts.beginTransaction world ⟨world.storage, fun _ _ => false, 0⟩ (fun _ => false)
+private def read (op : AccountRead) (a : Accounts) (stack : List Contract.Interaction.Word) :=
+  op.step ⟨{stack := stack},a,10000,[]⟩
+private def view (x : Guarded.Step Parent Halt) : Option (Nat × Nat × Bool) :=
+  match x with
+  | .next gas _ p => some (gas, p.machine.stack.head!.toNat, p.accounts.warm 34)
+  | _ => none
+
+example : view (read .balance base [2^160 + 34]) = some (2600,7,true) := by decide +kernel
+example : view (read .codeSize (base.touch 34) [34]) = some (100,0,true) := by decide +kernel
+example : view (read .codeHash base [35]) = some (2600,0,false) := by decide +kernel
+example : view (read .codeHash base [34]) =
+    some (2600,0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470,true) := by decide +kernel
+example : (match read .balance base [] with | .fault => true | _ => false) = true := rfl
+example : (match read .balance {base with world := {world with balances := fun _ => 2^256}} [34] with
+  | .unsupported op => op == 0x31 | _ => false) = true := by decide +kernel
+end AccountReads
+
 end Solidity.Conformance.MessageOpcodeTests

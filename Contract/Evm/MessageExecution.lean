@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0
 -/
 import Contract.Evm.InstalledMessage
+import Contract.Evm.AccountRead
 
 namespace Contract.Evm.MessageOpcode
 open Contract.Interaction (Word)
@@ -86,6 +87,9 @@ def localStep (code : List UInt8) (op : UInt8) (i : Invocation) (p : Parent) : G
   let s := p.machine
   match op with
   | 0x30 => machineStep p (push s 2 1 (i.ctx.self.setWidth 256))
+  | 0x31 => AccountRead.step .balance p
+  | 0x3b => AccountRead.step .codeSize p
+  | 0x3f => AccountRead.step .codeHash p
   | 0x33 => machineStep p (push s 2 1 (i.caller.setWidth 256))
   | 0x3d => machineStep p (push s 2 1 (BitVec.ofNat 256 p.returnData.length))
   | 0x3e => machineStep p (copyReturn s p.returnData)
