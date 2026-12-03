@@ -156,6 +156,11 @@ account has a zero code hash. A funded account with empty code has the Keccak
 hash of the empty byte string. [EIP-1052](https://eips.ethereum.org/EIPS/eip-1052)
 and [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929).
 
+A checked prefix of ordinary message-frame instructions records each GAS value
+after its own charge. The continuation theorem resumes from the complete parent
+state with the exact remaining gas and interpreter fuel. A call, halt, failed
+guard or unsupported instruction ends prefix admission.
+
 The chain supplies an authenticated header/history and an admitted transaction.
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
 pinned execution specification (including blob version and count restrictions,

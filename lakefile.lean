@@ -18,7 +18,7 @@ lean_lib Contract where
   globs := #[
     `Contract.Check.Axioms, `Contract.Check.Declarations, `Contract.Evm.Execution,
     `Contract.Evm.Frames, `Contract.Evm.Guarded, `Contract.Evm.MessageCall, `Contract.Evm.MessageCallCost,
-    `Contract.Evm.MessageOpcode, `Contract.Evm.AccountRead, `Contract.Evm.InstalledMessage, `Contract.Evm.MessageExecution, `Contract.Evm.MessageCreation,
+    `Contract.Evm.MessageOpcode, `Contract.Evm.AccountRead, `Contract.Evm.InstalledMessage, `Contract.Evm.MessageExecution, `Contract.Evm.GasPrefix, `Contract.Evm.MessageCreation,
     `Contract.Evm.Projection,
     `Contract.Evm.Storage, `Contract.Evm.StorageFrames, `Contract.Evm.Subset,
     `Contract.Export.Keccak, `Contract.Interaction.Basic, `Contract.Interaction.Bytes,

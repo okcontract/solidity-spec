@@ -1304,6 +1304,18 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.GasPrefix",
+      "name": "Contract.Evm.MessageOpcode.gasPrefix_continuation",
+      "contract": "Each completed non-message instruction prefix advances the metered executor to the same continuation at every remaining fuel budget.",
+      "expectedStatement": "\u2200 (code : List.{0} UInt8) (i : Contract.Evm.MessageOpcode.Invocation) (n : Nat) (p : Contract.Evm.MessageOpcode.Parent)\n  (checkpoint : Contract.Evm.MessageOpcode.Checkpoint),\n  Eq.{1} (Contract.Evm.MessageOpcode.gasPrefix code i n p) (some.{0} checkpoint) \u2192\n    \u2200 (fuel : Nat),\n      Eq.{1} (Contract.Evm.MessageOpcode.runCode (HAdd.hAdd.{0, 0, 0} n fuel) code i p)\n        (Contract.Evm.MessageOpcode.runCode fuel code i checkpoint.state)",
+      "kernelStatementSha256": "d6d817918e891f8ab07091e40d53a08a3252388551cf99ebee9c43285518c357",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1311,6 +1323,7 @@
     "Contract/Evm/AccountRead.lean": "f1b3359e1513d4e27886950acc73dae638cc436a9cac5dce60cf50ea7de80974",
     "Contract/Evm/Execution.lean": "2d82e1342e205fb6f7fd03fca98f09760df6d0b11ed0e2a9b5e75c2e903d14d3",
     "Contract/Evm/Frames.lean": "49b18e23730e87e4a92935042ec481ee3e591af8b0b648f799bfc64b6e09ac07",
+    "Contract/Evm/GasPrefix.lean": "a0fa8e6a2007065067b058ef9f5d8eae8a6f4197ab15fe9a020f9d321380dd6b",
     "Contract/Evm/Guarded.lean": "13f67ab3c6b989c74dbc0d1000adf6878795e2f5b09e57f312af4083a22a1943",
     "Contract/Evm/InstalledMessage.lean": "425a566e9e4992091397823406a0482b1bf2eea257c807f3e177adb7e919e81e",
     "Contract/Evm/MessageCall.lean": "8b881c23763840e9bc1b93fd529257a5d47cad9e47ff6550b684bba15c4f657d",
@@ -1503,7 +1516,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "bdc4bf66872ceb680eccd822a959180b516eba50447023557e6dd70348a62bef",
+    "lakefile.lean": "1b1ee63c3256665354e8eb1f32860705447c762a9aaa941eece859ea774131d1",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

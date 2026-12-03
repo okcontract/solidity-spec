@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0
 -/
 import Contract.Evm.MessageCreation
+import Contract.Evm.GasPrefix
 namespace Solidity.Conformance.MessageOpcodeTests
 open Contract.Evm Contract.Evm.MessageOpcode
 
@@ -152,5 +153,19 @@ example : (match read .balance base [] with | .fault => true | _ => false) = tru
 example : (match read .balance {base with world := {world with balances := fun _ => 2^256}} [34] with
   | .unsupported op => op == 0x31 | _ => false) = true := by decide +kernel
 end AccountReads
+
+namespace GasSamples
+private def samples (code : List UInt8) (n gas : Nat) : Option (List Nat × Nat × Nat) :=
+  let root : Child := ⟨accounts code,100,11,0,[],0,false,gas⟩
+  (gasPrefix code root.invocation n root.start).map fun point =>
+    (point.samples, point.state.remaining, point.state.machine.pc)
+
+example : samples [0x5a,0x50,0x5a,0x00] 3 10 = some ([8,4],4,3) := by decide +kernel
+example : samples [0x5a] 1 2 = some ([0],0,1) := by decide +kernel
+example : samples [0x5a] 1 1 = none := by decide +kernel
+example : samples [0xfa] 1 20000 = none := by decide +kernel
+example : samples [0x00] 1 2 = none := by decide +kernel
+example : samples [0x5a] 0 1 = some ([],1,0) := by decide +kernel
+end GasSamples
 
 end Solidity.Conformance.MessageOpcodeTests
