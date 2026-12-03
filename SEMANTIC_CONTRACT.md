@@ -23,6 +23,14 @@ The [paper](paper/solidity-semantics.pdf) states the kernel trust assumptions,
 source/artifact-binding conditions and scope of the formalization. Source
 syntax, model execution and exact artifact preservation are distinct contracts.
 
+The closed effect proofs pair two exact Solidity function bodies with resolved
+effect-machine programs. Both pass program and function admission. From an
+empty initial world the loop can return five. Aliased memory permits both a
+checked overflow and a return of 2^255 under the source operand-order rules.
+Each result includes the final observable world. A compiler client must bind
+its submitted source bytes to the paired body and its artifact outcome to a
+permitted execution. [Closed effect proofs](Solidity/Conformance/ClosedEffects.lean)
+
 ## Outcomes and observations
 
 `Halt` distinguishes returned bytes, reverted bytes and EVM exceptional halt.

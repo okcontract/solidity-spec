@@ -300,6 +300,17 @@ structure Case where
   mutability : String := "pure"
   observeLogs : Bool := false
 
+def forContinueBreak : Case where
+  name := "for_continue_break"
+  body := "uint256 sum; for(uint256 i=0;i<6;++i) { if(i==1) continue; if(i==4) break; sum+=i; } return sum;"
+  model := forLoop
+
+def aliasedAddition : Case where
+  name := "aliased_order_overflow"
+  body := "uint256[] memory a=new uint256[](1); uint256[] memory b_=a; return (a[0]=2**255)+b_[0];"
+  model := aliasOrderOverflow
+  policies := [0, 5]
+
 private def cases : List Case := [
   {name := "capture_once_compound", body := "counter=0; values.push(1); values.push(2); values[nextIndex()] += uint8(3); return counter*65536+uint256(values[0])*256+values[1];", model := capturedOnce, policies := [0], mutability := "nonpayable"},
   {name := "assignment_operand_order", body := "uint256 i=0; uint256[2] memory a; a[i++]=i; return a[0]*10+i;", model := assignmentOrders, policies := [0,6]},
@@ -311,7 +322,7 @@ private def cases : List Case := [
   {name := "struct_argument_copy_length", body := "values.push(1); Holder memory h=Holder(values,append()); return h.a.length;", model := structCopyLength, mutability := "nonpayable"},
   {name := "internal_argument_conversion_after_effects", body := "values.push(1); return consume(values,append());", model := callCopyLength, mutability := "nonpayable"},
   {name := "checked_overflow_after_effect", body := "x=9; uint8 a=255; return a+uint8(1);", model := checkedAfterEffect, mutability := "nonpayable"},
-  {name := "aliased_order_overflow", body := "uint256[] memory a=new uint256[](1); uint256[] memory b_=a; return (a[0]=2**255)+b_[0];", model := aliasOrderOverflow, policies := [0,5]},
+  aliasedAddition,
   {name := "internal_alias_revert", body := "uint8[] memory a=new uint8[](1); return mutateRevert(a);", model := aliasCallRevert, mutability := "nonpayable"},
   {name := "tuple_conditional_conversion_after_effects", body := "values.push(1); uint8[] memory m=new uint8[](1); m[0]=9; (uint8[] memory a,uint256 n)=true ? (values,append()) : (m,uint256(2)); return a.length*256+a[1];", model := tupleConditionalReference, policies := [0,12], mutability := "nonpayable"},
   {name := "tuple_hole_swap", body := "uint256 a=1; uint256 b_=2; (a,,b_)=(b_,99,a); return a*10+b_;", model := tupleHole},
@@ -322,7 +333,7 @@ private def cases : List Case := [
   {name := "lazy_effect_branches", body := "uint256 a; false && ((a=9)==9); true || ((a=8)==8); uint256 z=0; return true ? a : 1/z;", model := lazyBranches},
   {name := "scope_outer_update", body := "uint256 a=1; { uint256 inner=99; a=7; } return a;", model := scope},
   {name := "while_continue_break", body := "uint256 i; uint256 sum; while(i<6) { ++i; if(i==2) continue; if(i==5) break; sum+=i; } return sum;", model := whileLoop},
-  {name := "for_continue_break", body := "uint256 sum; for(uint256 i=0;i<6;++i) { if(i==1) continue; if(i==4) break; sum+=i; } return sum;", model := forLoop},
+  forContinueBreak,
   {name := "do_while_continue", body := "uint256 i; do { ++i; continue; } while(i<3); return i;", model := doLoop},
   {name := "named_multiple_results", body := "(uint256 a,uint256 b_)=namedPair(3); return a*10+b_;", model := namedResults},
   {name := "memory_reference_parameter", body := "uint8[] memory a=new uint8[](1); a[0]=1; uint256 count=mutateMemory(a); return count*256+a[0];", model := memoryParameter},
@@ -349,6 +360,49 @@ private def cases : List Case := [
   {name := "revert_custom_scalar", body := "revert Problem(7);", model := seq [.expr (.revertWith problem [n 7]),ret (n 0)]},
   {name := "emit_shared_world", body := "emit E(1,2); return 7;", model := emitBody, policies := [0], mutability := "nonpayable", observeLogs := true},
   {name := "emit_storage_rollback", body := "emit E(1,2); x=9; revert();", model := rollbackBody, policies := [0], mutability := "nonpayable", observeLogs := true}]
+
+/-- The two exact Solidity bodies paired with closed source terms. -/
+def pureBody (body : String) : Option Case :=
+  if body == forContinueBreak.body then some forContinueBreak
+  else if body == aliasedAddition.body then some aliasedAddition
+  else none
+
+/-- These closed bodies have no internal calls or helper declarations. -/
+private def noHelpers : Program EmptyKey := ⟨[]⟩
+
+def closedAdmission (c : Case) (fuel : Nat) : Aggregates.Result Unit := do
+  Admission.checkProgram registry fuel noHelpers
+  Admission.checkFunction registry fuel (Key := EmptyKey)
+    {mutability := .pure, parameters := [], returns := [binder 999], body := c.model}
+
+def pureAdmission (c : Case) : Prop := ∃ fuel, closedAdmission c fuel = .ok ()
+
+/-- Expose the result and retain the complete observable world on a pure call.
+    Unsupported execution and materialization exhaustion produce no observation. -/
+def pureView : Observation Unit → Option (Bool × List UInt8 × Contract.Interaction.World)
+  | .returned [.atom value] s => do
+    let n ← (encodeMemory value.type value.value).toOption
+    return (true, wordBytes n, s.heap.execution.world)
+  | .failed (.panic code) s => some (false, Contract.panic code, s.heap.execution.world)
+  | .failed (.revert bytes) s => some (false, bytes, s.heap.execution.world)
+  | _ => none
+
+def PureObservation (ok : Bool) (bytes : List UInt8) (result : Observation Unit) : Prop :=
+  pureView result = some (ok,bytes,initial.heap.execution.world)
+
+def PermitsPure (body : String) (ok : Bool) (bytes : List UInt8) : Prop :=
+  ∃ c result, pureBody body = some c ∧ pureAdmission c ∧
+    Executes (Machine.step physicalBackend registry {} noHelpers) (Config.start initial c.model) result ∧
+    PureObservation ok bytes result
+
+def closedStep := Machine.step physicalBackend registry {} noHelpers
+def closedStart (c : Case) := Config.start initial c.model
+def selectedChoice := policyChoice
+
+theorem permitsRun (body : String) (c : Case) (ok : Bool) (bytes : List UInt8) (r : Observation Unit)
+    (paired : pureBody body = some c) (admitted : pureAdmission c)
+    (ran : Executes closedStep (closedStart c) r) (observed : PureObservation ok bytes r) :
+    PermitsPure body ok bytes := ⟨c,r,paired,admitted,ran,observed⟩
 
 private def failureName : Failure → String
   | .rejected => "rejected" | .revert _ => "revert" | .panic code => "panic:" ++ toString code.toNat

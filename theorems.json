@@ -1400,6 +1400,42 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "Solidity.Conformance.ClosedEffects.loopResult",
+      "module": "Solidity.Conformance.ClosedEffects",
+      "contract": "The admitted for-loop body can execute continue and break and return the uint256 word five with its initial observable world.",
+      "expectedStatement": "Solidity.Conformance.Effects.PermitsPure Solidity.Conformance.ClosedEffects.loopBody true\n  (List.cons.{0} 0\n    (List.cons.{0} 0\n      (List.cons.{0} 0\n        (List.cons.{0} 0\n          (List.cons.{0} 0\n            (List.cons.{0} 0\n              (List.cons.{0} 0\n                (List.cons.{0} 0\n                  (List.cons.{0} 0\n                    (List.cons.{0} 0\n                      (List.cons.{0} 0\n                        (List.cons.{0} 0\n                          (List.cons.{0} 0\n                            (List.cons.{0} 0\n                              (List.cons.{0} 0\n                                (List.cons.{0} 0\n                                  (List.cons.{0} 0\n                                    (List.cons.{0} 0\n                                      (List.cons.{0} 0\n                                        (List.cons.{0} 0\n                                          (List.cons.{0} 0\n                                            (List.cons.{0} 0\n                                              (List.cons.{0} 0\n                                                (List.cons.{0} 0\n                                                  (List.cons.{0} 0\n                                                    (List.cons.{0} 0\n                                                      (List.cons.{0} 0\n                                                        (List.cons.{0} 0\n                                                          (List.cons.{0} 0\n                                                            (List.cons.{0} 0\n                                                              (List.cons.{0} 0\n                                                                (List.cons.{0} 5\n                                                                  List.nil.{0}))))))))))))))))))))))))))))))))",
+      "kernelStatementSha256": "c907baa183b486d4f10ffb79a330c5a8d2e78ecb10c4df26667efe22f26e1be6",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "Solidity.Conformance.ClosedEffects.leftFirst",
+      "module": "Solidity.Conformance.ClosedEffects",
+      "contract": "For the admitted aliased-array addition, evaluating the assignment on the left first permits Panic(0x11) with the initial observable world.",
+      "expectedStatement": "Solidity.Conformance.Effects.PermitsPure Solidity.Conformance.ClosedEffects.aliasingBody false\n  (have y :=\n    have y :=\n      have y := List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 17 List.nil.{0}))));\n      List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 y)));\n    have y := List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 y))));\n    List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 y)));\n  have y :=\n    have y := List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 y))));\n    List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 y)));\n  have y := List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 (List.cons.{0} 0 y))));\n  List.cons.{0} 78 (List.cons.{0} 72 (List.cons.{0} 123 (List.cons.{0} 113 y))))",
+      "kernelStatementSha256": "63b27bb14e6e1a83f422d0ec023a0790c9c66b588d11411dca8b20beedd9a430",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "name": "Solidity.Conformance.ClosedEffects.rightFirst",
+      "module": "Solidity.Conformance.ClosedEffects",
+      "contract": "For the same admitted aliased-array addition, evaluating the right operand first permits the uint256 word 2^255 with the initial observable world.",
+      "expectedStatement": "Solidity.Conformance.Effects.PermitsPure Solidity.Conformance.ClosedEffects.aliasingBody true\n  (List.cons.{0} 128\n    (List.cons.{0} 0\n      (List.cons.{0} 0\n        (List.cons.{0} 0\n          (List.cons.{0} 0\n            (List.cons.{0} 0\n              (List.cons.{0} 0\n                (List.cons.{0} 0\n                  (List.cons.{0} 0\n                    (List.cons.{0} 0\n                      (List.cons.{0} 0\n                        (List.cons.{0} 0\n                          (List.cons.{0} 0\n                            (List.cons.{0} 0\n                              (List.cons.{0} 0\n                                (List.cons.{0} 0\n                                  (List.cons.{0} 0\n                                    (List.cons.{0} 0\n                                      (List.cons.{0} 0\n                                        (List.cons.{0} 0\n                                          (List.cons.{0} 0\n                                            (List.cons.{0} 0\n                                              (List.cons.{0} 0\n                                                (List.cons.{0} 0\n                                                  (List.cons.{0} 0\n                                                    (List.cons.{0} 0\n                                                      (List.cons.{0} 0\n                                                        (List.cons.{0} 0\n                                                          (List.cons.{0} 0\n                                                            (List.cons.{0} 0\n                                                              (List.cons.{0} 0\n                                                                (List.cons.{0} 0\n                                                                  List.nil.{0}))))))))))))))))))))))))))))))))",
+      "kernelStatementSha256": "d92aae2f64078ae60a1e8b7f138125d1bd89a190a52ae1a06b88971df0038320",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1440,6 +1476,9 @@
     "Solidity/ABI.lean": "bbbbe162f71b111cc1121a5927e6e0d610efdbdba0026de4dbcec57890d3f95b",
     "Solidity/Call.lean": "1b9512ed281ba212f9599584ffa6aa2abffcb4ea95e366bd5fb94435e84f921f",
     "Solidity/Checked.lean": "b7b1a7f5986a4a466098334cb41ca2cb39600d42b5f32e9b2d7d247b68fbe797",
+    "Solidity/Conformance/ClosedEffects.lean": "662f9d668abacfd4fa62b85006b0b58f8794ab32a1e7d5170922d4e7b4c465ad",
+    "Solidity/Conformance/EffectCheckpoints.lean": "a4099a39e55be47c812860ef0df4775090ab5729bcb5e2e6a64c1c346a4bb563",
+    "Solidity/Conformance/Effects.lean": "2ce71051f36fa237b4ad42697efd92a3dcce29f8f88377e26a5c3e7bfb8d6cf6",
     "Solidity/Contract.lean": "bdb580cab55e1d3f89b7fc1bbf2e7d0834fe4c3e3ffac20644a33f88797720a3",
     "Solidity/Core/Aggregates/Access.lean": "f888739fdea94ab813ca1ea7ebe2d6b9790b8c650276155d1244fd2e3abf693b",
     "Solidity/Core/Aggregates/Contents.lean": "e2a1ce0005b423439c36f8ab65e83e6bc95a53d4b11506531a4e0951563d6caa",
