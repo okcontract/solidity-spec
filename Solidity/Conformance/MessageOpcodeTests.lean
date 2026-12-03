@@ -4,6 +4,7 @@
 -/
 import Contract.Evm.MessageCreation
 import Contract.Evm.GasPrefix
+import Contract.Evm.ForeignOpcode
 namespace Solidity.Conformance.MessageOpcodeTests
 open Contract.Evm Contract.Evm.MessageOpcode
 
@@ -167,5 +168,35 @@ example : samples [0xfa] 1 20000 = none := by decide +kernel
 example : samples [0x00] 1 2 = none := by decide +kernel
 example : samples [0x5a] 0 1 = some ([],1,0) := by decide +kernel
 end GasSamples
+
+namespace ExternalEnvironment
+example (outer : Contract.Interaction.State) (ctx : Context) (p : Parent) (a : Arguments)
+    (inherited : ctx.isStatic = true) (direct : a.isStatic = false) :
+    let q := directRequest (directSource outer ctx p) a
+    q.kind = .call ∧ q.readOnly = true := by
+  simp [directRequest,directSource,directKind,Contract.Interaction.State.callRequest,direct,inherited]
+
+example (s : Contract.Interaction.State) (b : MessageCall.Budget) (reached : Accounts) (data : List UInt8)
+    (locked : s.context.readOnly = true) (changed : reached.sourceWorld ≠ s.world) :
+    ¬ AdmissibleReply .call s b (.returned reached data b.entered) := by
+  intro admitted
+  exact changed (admitted.2.2 (Or.inr locked))
+
+example (s : Contract.Interaction.State) (b : MessageCall.Budget) (reached : Accounts) (data : List UInt8)
+    (changed : reached.sourceWorld ≠ s.world) : ¬ AdmissibleReply .staticcall s b (.returned reached data 0) := by
+  intro admitted
+  exact changed (admitted.2.2 (Or.inl rfl))
+
+example (s : Contract.Interaction.State) (b : MessageCall.Budget) (bytes : List UInt8) :
+    ¬ AdmissibleReply .call s b (.reverted bytes (b.entered+1)) := Nat.not_succ_le_self _
+
+example (s : Contract.Interaction.State) (b : MessageCall.Budget) : ¬ AdmissibleReply .call s b .exhausted := id
+example (speculative : Contract.Interaction.World) (data : List UInt8) (left : Nat) :
+    foreignResponse speculative (.reverted data left) = some ⟨false,speculative,data⟩ := rfl
+example (s : Contract.Interaction.State) (b : MessageCall.Budget) (reached : Accounts) (fits : reached.Fits)
+    (writable : s.context.readOnly = false) :
+    AdmissibleReply .call s b (.returned reached [] b.entered) := by
+  exact ⟨Nat.le_refl _, fits, by simp [writable]⟩
+end ExternalEnvironment
 
 end Solidity.Conformance.MessageOpcodeTests
