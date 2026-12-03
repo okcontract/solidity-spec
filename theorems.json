@@ -1364,12 +1364,50 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.ForeignResponse",
+      "name": "Contract.Evm.MessageOpcode.foreign_resume",
+      "contract": "Every admissible child completion preserves the observed source world, memory, returndata, success bit and retained gas.",
+      "expectedStatement": "\u2200 (ctx : Contract.Evm.MessageOpcode.Context) (p : Contract.Evm.MessageOpcode.Parent)\n  (a : Contract.Evm.MessageOpcode.Arguments) (b : Contract.Evm.MessageCall.Budget)\n  (kind : Contract.Interaction.CallKind) (s : Contract.Interaction.State) (speculative : Contract.Interaction.World),\n  Eq.{1} p.accounts.sourceWorld s.world \u2192\n    Eq.{1} (Contract.Evm.MessageOpcode.expanded p.machine) s.memory \u2192\n      Eq.{1} (Contract.Evm.MessageOpcode.admission ctx p a) (Contract.Evm.MessageCall.Admission.entered b) \u2192\n        \u2200\n          (schedule :\n            Contract.Evm.MessageOpcode.Child \u2192 Contract.Evm.MessageCall.Exit Contract.Evm.MessageOpcode.Accounts),\n          Contract.Evm.MessageOpcode.AdmissibleReply kind s b (schedule (Contract.Evm.MessageOpcode.child ctx p a b)) \u2192\n            Exists.{1} fun reply =>\n              Exists.{1} fun after =>\n                Eq.{1}\n                    (Contract.Evm.MessageOpcode.foreignResponse speculative\n                      (schedule (Contract.Evm.MessageOpcode.child ctx p a b)))\n                    (some.{0} reply) \u2227\n                  Eq.{1} (Contract.Evm.MessageOpcode.invoke schedule ctx p a)\n                      (Contract.Evm.MessageOpcode.Outcome.next after) \u2227\n                    Contract.Evm.MessageOpcode.ResponseRel\n                      (s.callResponse kind reply (BitVec.toNat a.ranges.outputOffset)\n                        (BitVec.toNat a.ranges.outputSize))\n                      a reply.success\n                      (Contract.Evm.MessageOpcode.remaining b (schedule (Contract.Evm.MessageOpcode.child ctx p a b)))\n                      after",
+      "kernelStatementSha256": "9e3fa31635db5ac22a6570c08a3d354a44f7a8c7ffa730d64a1964aed90e66ce",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.ForeignOpcode",
+      "name": "Contract.Evm.MessageOpcode.direct_request",
+      "contract": "A zero-value direct message identifies the same caller, target, ownership, input, opcode kind, inherited read-only mode, requested gas and entered budget.",
+      "expectedStatement": "\u2200 (outer : Contract.Interaction.State) (ctx : Contract.Evm.MessageOpcode.Context)\n  (p : Contract.Evm.MessageOpcode.Parent) (a : Contract.Evm.MessageOpcode.Arguments)\n  (b : Contract.Evm.MessageCall.Budget),\n  Contract.Evm.MessageOpcode.RequestRel\n    (have __src := Contract.Evm.MessageOpcode.directRequest (Contract.Evm.MessageOpcode.directSource outer ctx p) a;\n    { kind := __src.kind, caller := __src.caller, target := __src.target, value := __src.value, gas := __src.gas,\n      input := __src.input, depth := some.{0} (HAdd.hAdd.{0, 0, 0} ctx.depth 1),\n      executionAddress := __src.executionAddress, readOnly := __src.readOnly, origin := __src.origin,\n      gasPrice := __src.gasPrice, baseFee := __src.baseFee })\n    a b (Contract.Evm.MessageOpcode.child ctx p a b)",
+      "kernelStatementSha256": "9218dcdd44bdb98e753dc67c1ddb308f02cbf3bf942b2a1b5dc8c73d38ebca61",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.ForeignOpcode",
+      "name": "Contract.Evm.MessageOpcode.direct_foreign_in",
+      "contract": "At a decoded, funded zero-value CALL or STATICCALL, the same fixed environment supplies the source response and the exact scheduled target transition.",
+      "expectedStatement": "\u2200 (code : List.{0} UInt8) (outer : Contract.Interaction.State) (ctx : Contract.Evm.MessageOpcode.Context)\n  (p : Contract.Evm.MessageOpcode.Parent) (op : UInt8) (a : Contract.Evm.MessageOpcode.Arguments)\n  (b : Contract.Evm.MessageCall.Budget) (oracle : Contract.Interaction.Oracle)\n  (schedule : Contract.Evm.MessageOpcode.Child \u2192 Contract.Evm.MessageCall.Exit Contract.Evm.MessageOpcode.Accounts)\n  (speculative : Contract.Interaction.World),\n  Eq.{1} (getElem?.{0, 0, 0} code p.machine.pc) (some.{0} op) \u2192\n    Eq.{1} op 241 \u2228 Eq.{1} op 250 \u2192\n      LE.le.{0} (List.length.{0} p.machine.stack) 1024 \u2192\n        Eq.{1} (Contract.Evm.MessageOpcode.decode op p.machine.stack) (some.{0} a) \u2192\n          Eq.{1} a.value 0 \u2192\n            LT.lt.{0} ctx.depth 1024 \u2192\n              Eq.{1} (Contract.Evm.MessageOpcode.admission ctx p a) (Contract.Evm.MessageCall.Admission.entered b) \u2192\n                Contract.Evm.MessageOpcode.AdmissibleReply (Contract.Evm.MessageOpcode.directKind a)\n                    (Contract.Evm.MessageOpcode.directSource outer ctx p) b\n                    (schedule (Contract.Evm.MessageOpcode.child ctx p a b)) \u2192\n                  Contract.Evm.MessageOpcode.SameEnvironment oracle outer ctx p a b schedule speculative \u2192\n                    have s := Contract.Evm.MessageOpcode.directSource outer ctx p;\n                    have q := Contract.Evm.MessageOpcode.directRequest s a;\n                    have outcome := schedule (Contract.Evm.MessageOpcode.child ctx p a b);\n                    Exists.{1} fun reply =>\n                      Exists.{1} fun after =>\n                        Contract.Evm.MessageOpcode.RequestRel\n                            { kind := q.kind, caller := q.caller, target := q.target, value := q.value, gas := q.gas,\n                              input := q.input, depth := some.{0} (HAdd.hAdd.{0, 0, 0} ctx.depth 1),\n                              executionAddress := q.executionAddress, readOnly := q.readOnly, origin := q.origin,\n                              gasPrice := q.gasPrice, baseFee := q.baseFee }\n                            a b (Contract.Evm.MessageOpcode.child ctx p a b) \u2227\n                          Eq.{1} (Contract.Interaction.Calls.funded oracle ctx.depth q s.world)\n                              (Except.ok.{0, 0} reply) \u2227\n                            Eq.{1} (Contract.Evm.MessageOpcode.foreignResponse speculative outcome) (some.{0} reply) \u2227\n                              Eq.{1} (Contract.Evm.MessageOpcode.step code schedule ctx p)\n                                  (Contract.Evm.MessageOpcode.Outcome.next after) \u2227\n                                Contract.Evm.MessageOpcode.ResponseRel\n                                  (s.callResponse q.kind reply (BitVec.toNat a.ranges.outputOffset)\n                                    (BitVec.toNat a.ranges.outputSize))\n                                  a reply.success (Contract.Evm.MessageOpcode.remaining b outcome) after",
+      "kernelStatementSha256": "e09130a247e9bde671fecc05a83b10fb82e82b30d0b068f389836b54b5ec403b",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
     "Contract/Check/Declarations.lean": "b56b76e88f248a3f89ae28fa63b797c7b65b000a8a058c5642d3096930580f3e",
     "Contract/Evm/AccountRead.lean": "f1b3359e1513d4e27886950acc73dae638cc436a9cac5dce60cf50ea7de80974",
     "Contract/Evm/Execution.lean": "2d82e1342e205fb6f7fd03fca98f09760df6d0b11ed0e2a9b5e75c2e903d14d3",
+    "Contract/Evm/ForeignOpcode.lean": "456c8fa98b6110925f9151a85fced3af570616f2fd9d51bf92ca57f8a8544838",
+    "Contract/Evm/ForeignResponse.lean": "e6fcf68cbfb9b93231d4beb9f9f729271182978a8cf8787c4cf60ad1b3559b8a",
     "Contract/Evm/Frames.lean": "49b18e23730e87e4a92935042ec481ee3e591af8b0b648f799bfc64b6e09ac07",
     "Contract/Evm/GasPrefix.lean": "a0fa8e6a2007065067b058ef9f5d8eae8a6f4197ab15fe9a020f9d321380dd6b",
     "Contract/Evm/Guarded.lean": "13f67ab3c6b989c74dbc0d1000adf6878795e2f5b09e57f312af4083a22a1943",
@@ -1565,7 +1603,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "91b46ce3649b942b23c81e64f6c0073bba34fa95adf8b58663d57bee0890917a",
+    "lakefile.lean": "1ecc0cff2f5864b042be70f7c7f02f276f369f0b9a75ae18b46f2238f9541082",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

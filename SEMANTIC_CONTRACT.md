@@ -175,6 +175,14 @@ after its own charge. The continuation theorem resumes from the complete parent
 state with the exact remaining gas and interpreter fuel. A call, halt, failed
 guard or unsupported instruction ends prefix admission.
 
+At a funded zero-value CALL or STATICCALL, a fixed source oracle and target
+scheduler can represent arbitrary foreign code, including reentry. Their child
+request must agree on caller, code and storage address, input, value, depth,
+gas and inherited read-only mode. Successful read-only execution preserves
+the world. Revert and exceptional halt discard even arbitrary speculative
+writes. The parent retains the returned gas, success bit, full returndata and
+the portion copied into its memory. Resource exhaustion supplies no response.
+
 The chain supplies an authenticated header/history and an admitted transaction.
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
 pinned execution specification (including blob version and count restrictions,
