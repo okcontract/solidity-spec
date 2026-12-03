@@ -197,6 +197,12 @@ conditional reasoning, not closed Solidity semantics.
 
 ## Refinement obligation
 
+The funded source evaluator passes both the original call kind and the inherited
+read-only flag to the oracle. A zero-value CALL inside a static parent therefore
+retains its CALL identity, and neither it nor STATICCALL can commit foreign
+writes. The instruction correspondence includes the actual source evaluator
+when its input and output memory ranges materialize. [EIP-214](https://eips.ethereum.org/EIPS/eip-214)
+
 For an admitted source bundle/settings, exact bound creation/runtime artifact,
 related initial representations and an admissible environment/profile, every
 completed target trace must have a permitted source trace related by

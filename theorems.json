@@ -1400,14 +1400,26 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "name": "Contract.Evm.MessageOpcode.eval_direct",
+      "module": "Contract.Evm.ForeignOpcode",
+      "contract": "The funded source evaluator executes a materializable zero-value CALL or STATICCALL with the original opcode identity, foreign reply, memory copy and world commit policy.",
+      "expectedStatement": "\u2200 (oracle : Contract.Interaction.Oracle) (s : Contract.Interaction.State) (a : Contract.Evm.MessageOpcode.Arguments)\n  (reply : Contract.Interaction.CallResponse),\n  Eq.{1} a.value 0 \u2192\n    Contract.Evm.MessageOpcode.Materializes a \u2192\n      Eq.{1}\n          (Contract.Interaction.Calls.funded oracle s.context.depth (Contract.Evm.MessageOpcode.directRequest s a)\n            s.world)\n          (Except.ok.{0, 0} reply) \u2192\n        Eq.{1}\n          (Contract.Interaction.external oracle s (Contract.Evm.MessageOpcode.directKind a)\n            (Contract.Evm.MessageOpcode.directOperands a) true)\n          (Except.ok.{0, 0}\n            (Prod.mk.{0, 0} (ite.{1} (Eq.{1} reply.success true) 1 0)\n              (s.callResponse (Contract.Evm.MessageOpcode.directKind a) reply (BitVec.toNat a.ranges.outputOffset)\n                (BitVec.toNat a.ranges.outputSize))))",
+      "kernelStatementSha256": "12d021c001f81bb211f9bedd49bfc94112019105b1979ba33a936cfe07614f20",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
     "Contract/Check/Declarations.lean": "b56b76e88f248a3f89ae28fa63b797c7b65b000a8a058c5642d3096930580f3e",
     "Contract/Evm/AccountRead.lean": "f1b3359e1513d4e27886950acc73dae638cc436a9cac5dce60cf50ea7de80974",
     "Contract/Evm/Execution.lean": "2d82e1342e205fb6f7fd03fca98f09760df6d0b11ed0e2a9b5e75c2e903d14d3",
-    "Contract/Evm/ForeignOpcode.lean": "456c8fa98b6110925f9151a85fced3af570616f2fd9d51bf92ca57f8a8544838",
-    "Contract/Evm/ForeignResponse.lean": "e6fcf68cbfb9b93231d4beb9f9f729271182978a8cf8787c4cf60ad1b3559b8a",
+    "Contract/Evm/ForeignOpcode.lean": "fd4252b317d23d33119028f6635fbd7fc7dcd076cc608f15c204e9e7f63173a8",
+    "Contract/Evm/ForeignResponse.lean": "53bbb27774ec1c2347ea591567ca51c16020a4ea3e6abec90f4332b343657262",
     "Contract/Evm/Frames.lean": "49b18e23730e87e4a92935042ec481ee3e591af8b0b648f799bfc64b6e09ac07",
     "Contract/Evm/GasPrefix.lean": "a0fa8e6a2007065067b058ef9f5d8eae8a6f4197ab15fe9a020f9d321380dd6b",
     "Contract/Evm/Guarded.lean": "13f67ab3c6b989c74dbc0d1000adf6878795e2f5b09e57f312af4083a22a1943",
@@ -1428,7 +1440,7 @@
     "Contract/Interaction/Calls.lean": "69327a0a9abecda803370e413085f23947f7a89943c1f19dc5fa9201d47593b0",
     "Contract/Interaction/CodeHash.lean": "3de3843c64d9aabd55ae65e2317c8330eadb7ad46721457f9a732934e3970473",
     "Contract/Interaction/Creation.lean": "89eb8b4e3a8e0c10fe71eba830b66313d9f09008fb9e5d2494c196f319599623",
-    "Contract/Interaction/Eval.lean": "712fa83b507ecb461f0fbbb659340f6c7ef3af9a8b3cb1f3cd9f343ef4272d3d",
+    "Contract/Interaction/Eval.lean": "06f953e3a2370c3cef98b875fbe27ce4a2b8e969770fc221faf2798da2b02c3b",
     "Contract/Interaction/MemoryProofs.lean": "e40cb5ec31474afd1d9ecc307031c3f590e6408d4cad77fe478886399f403464",
     "Contract/Interaction/WordPower.lean": "3ec761528c5d101ee4a749c478e667c4ce307607ca99f1c1bd60983d7125e5d3",
     "Contract/Interaction/World.lean": "38c36f16551a2ff5443d8cb7969863ea4da0b04fdaa328f14d9f4040d45f6640",
