@@ -17,7 +17,7 @@ replay: manifest
 		Solidity.Pilots.AliasCallRollbackGroupTests \
 		Solidity.Pilots.OrderAliasRollbackTests \
 		Solidity.Conformance.ScalarMachineTests Solidity.Conformance.MessageCallTests \
-		Solidity.Conformance.MessageOpcodeTests; do \
+		Solidity.Conformance.MessageOpcodeTests Solidity.Conformance.ForkFrameTests; do \
 		echo "Replaying $$module"; \
 		LEAN_NUM_THREADS=1 $(LAKE) env leanchecker --fresh "$$module"; \
 	done

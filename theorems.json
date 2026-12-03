@@ -1316,6 +1316,54 @@
         "Quot.sound",
         "propext"
       ]
+    },
+    {
+      "module": "Contract.Evm.PureFork",
+      "name": "Contract.Evm.PureFork.metered",
+      "contract": "The selected fork frame agrees with the shared metered semantics on pure instructions and classifies unassigned bytes as exceptional.",
+      "expectedStatement": "\u2200 (fork : Contract.Evm.PureFork.Fork) (code : List.{0} UInt8) (i : Contract.Evm.Input) (fuel gas : Nat)\n  (s : Contract.Evm.Machine),\n  Eq.{1} (Contract.Evm.PureFork.run fork code i fuel gas s)\n    (Contract.Evm.PureFork.specialize fork (Contract.Evm.runMetered code i fuel gas s))",
+      "kernelStatementSha256": "ce16da335bec0c680c47e40e99350f8527d6c5c1d7d5ec0b48d63ad5836505f4",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.PureFork",
+      "name": "Contract.Evm.PureFork.metered_of_completed",
+      "contract": "A completed pure run has identical charged success or out-of-gas on the selected fork.",
+      "expectedStatement": "\u2200 (fork : Contract.Evm.PureFork.Fork) (code : List.{0} UInt8) (i : Contract.Evm.Input) (fuel : Nat)\n  (s : Contract.Evm.Machine) (cost : Nat) (result : Contract.Evm.Halt) (gas : Nat),\n  Eq.{1} (Contract.Evm.run code i fuel s) (Contract.Evm.Execution.finished cost result) \u2192\n    Eq.{1} (Contract.Evm.PureFork.run fork code i fuel gas s)\n      (ite.{1} (LE.le.{0} cost gas) (Contract.Evm.Metered.finished (HSub.hSub.{0, 0, 0} gas cost) result)\n        Contract.Evm.Metered.exceptional)",
+      "kernelStatementSha256": "da9974ab9297b7ff04d0f4b38dea24e4914e29bc5dca617dd9dc14ebf234d38c",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.PureFork",
+      "name": "Contract.Evm.PureFork.creation_of_supported",
+      "contract": "Following size and frame admission, each supported creation outcome is preserved on the selected fork.",
+      "expectedStatement": "\u2200 (fork : Contract.Evm.PureFork.Fork) (code : List.{0} UInt8) (world : Contract.Evm.World) (ctx : Contract.Context)\n  (fresh : Contract.Evm.Fresh world ctx.self) (i : Contract.Evm.Input) (fuel gas : Nat),\n  Ne.{1} (Contract.Evm.executeCreation code world ctx fresh i fuel gas).status Contract.Evm.Status.unsupported \u2192\n    Eq.{1} (Contract.Evm.PureFork.creation fork code world ctx fresh i fuel gas)\n      (Contract.Evm.executeCreation code world ctx fresh i fuel gas)",
+      "kernelStatementSha256": "bf3ccca8ea8e807b3e1cab542f382847ad227b8e9365e6ca1b747568f8012dfa",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
+    },
+    {
+      "module": "Contract.Evm.PureFork",
+      "name": "Contract.Evm.PureFork.call_of_supported",
+      "contract": "For supplied effective code and admitted frame input, each supported call outcome is preserved on the selected fork.",
+      "expectedStatement": "\u2200 (fork : Contract.Evm.PureFork.Fork) (world : Contract.Evm.World) (ctx : Contract.Context) (i : Contract.Evm.Input)\n  (fuel gas : Nat),\n  Ne.{1} (Contract.Evm.executeCall world ctx i fuel gas).status Contract.Evm.Status.unsupported \u2192\n    Eq.{1} (Contract.Evm.PureFork.call fork world ctx i fuel gas) (Contract.Evm.executeCall world ctx i fuel gas)",
+      "kernelStatementSha256": "272489b412c8a053622717dcc254c88a7a918aa7dcf5c65dcb144755a07b0140",
+      "permittedAxioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ]
     }
   ],
   "sourceClosure": {
@@ -1332,6 +1380,7 @@
     "Contract/Evm/MessageExecution.lean": "d44834279ed31f4b3f00246496c0b335b69b5411d819f7fbaa1be44104c92ffd",
     "Contract/Evm/MessageOpcode.lean": "a9f73c199da5ecb2b69bf4397e6d8abd487a7dded6ecc434c931b1a09aa96653",
     "Contract/Evm/Projection.lean": "53760a65feb2ba4a60bd3c8b8d994ac64d6cd2032cd0c742682b49aaf56f8526",
+    "Contract/Evm/PureFork.lean": "2eeaa28d7faf9fb68f2cc634ad0f9fa50ee612738858705ff75f1968502eeb62",
     "Contract/Evm/Storage.lean": "e55b8f85104d350c9abb6bcc2401120ea717cf73b7d738dc736dc35f5c9ba789",
     "Contract/Evm/StorageFrames.lean": "cd18fc5fc0b3749d0bbc6c8951bbb6aadd67a117418f155aabd3b6970f39d9c8",
     "Contract/Evm/Subset.lean": "a629e8cb77a3d5eb6d65d0e79db32b813e398eb00c3878aa15de84a56cbe6b5c",
@@ -1516,7 +1565,7 @@
     "Solidity/Target.lean": "9e1dc98404fbd930b8b752502165b717e62066f1aee97d73104bccd00a750b13",
     "Solidity/Word.lean": "3ab374b2892e4aa07f214d75f5a502fbcdaad91dc2a73172db424d979473a9e5",
     "lake-manifest.json": "7f725013c24f622fb8d1fbbe50a294d4ca2711de306d96070e28fdad4c13de7c",
-    "lakefile.lean": "1b1ee63c3256665354e8eb1f32860705447c762a9aaa941eece859ea774131d1",
+    "lakefile.lean": "91b46ce3649b942b23c81e64f6c0073bba34fa95adf8b58663d57bee0890917a",
     "lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "scripts/check_theorems.py": "bc387d59f5f7a073cdab336230058dca4940ed2c03213871c719cb94a73df4f9",
     "scripts/package.py": "31c3efca7f33237ee405ec0f9546ad42596fd8d27b124e7d693f2490ffe11d6c",

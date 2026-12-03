@@ -137,6 +137,20 @@ limit, gas is nonnegative and within the transaction/block allocation, and
 value transfer must not invent balances or overflow them. Static propagation,
 call ownership and creation collisions are execution rules, not caller wishes.
 
+The pure frame interpreter also has separate Shanghai, Cancun, Prague and
+Osaka opcode tables. It distinguishes an unassigned opcode's exceptional halt
+from an assigned instruction outside its interpreter. The four tables are
+checked over all 256 bytes against execution-specs revision
+`a7dbafac0c0ec82e7b2e20959cc7c00ce958442a`. The shared arithmetic,
+stack, jump, environment, memory, copy, return and revert instructions use
+the same handler bodies and gas tiers. Prague's buffer reader explicitly
+converts the sliced bytes to bytes before zero-padding. The frame theorems
+assume transaction admission and an effective executing code image, including
+any fork-specific delegation lookup. They concern VM gas after intrinsic
+deductions. Transaction fees, calldata floors, blob costs and settlement
+remain with the enclosing transaction specification.
+[Execution specifications](https://github.com/ethereum/execution-specs/tree/a7dbafac0c0ec82e7b2e20959cc7c00ce958442a/src/ethereum/forks)
+
 The message interpreter carries transient storage in the frame snapshot.
 A new transaction clears it. TLOAD and TSTORE charge 100 gas, and TSTORE
 faults in static execution. Delegation retains the caller's storage owner.
