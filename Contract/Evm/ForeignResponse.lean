@@ -22,7 +22,7 @@ def foreignResponse (speculative : Contract.Interaction.World) : Exit Accounts â
   | .exhausted | .unsupported => none
 
 def commits (kind : CallKind) (readOnly : Bool) : Bool :=
-  kind == .call || (kind == .delegatecall && !readOnly)
+  kind != .staticcall && !readOnly
 
 /-- Read-only code may change the transaction access set. It preserves
     storage, transient storage, logs, account fields and the remaining

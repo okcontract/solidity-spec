@@ -84,4 +84,29 @@ theorem direct_foreign_in (code : List UInt8) (outer : Contract.Interaction.Stat
   · have call : callOpcode op = true := by rcases direct with rfl | rfl <;> rfl
     simpa [step, site, call, Nat.not_lt.mpr stack, decoded] using invoked
 
+/-- Source operand list in the opcode's arity and order. -/
+def directOperands (a : Arguments) : List Contract.Interaction.Word :=
+  [a.gas, a.target.setWidth 256] ++ (if a.isStatic then [] else [a.value]) ++
+    [a.ranges.inputOffset, a.ranges.inputSize, a.ranges.outputOffset, a.ranges.outputSize]
+
+/-- The source interpreter has a bounded memory materializer. Expose its two
+    concrete checks before connecting the actual funded external evaluator. -/
+def Materializes (a : Arguments) : Prop :=
+  Contract.Interaction.materialize a.ranges.inputOffset a.ranges.inputSize =
+      .ok (a.ranges.inputOffset.toNat, a.ranges.inputSize.toNat) ∧
+  Contract.Interaction.materialize a.ranges.outputOffset a.ranges.outputSize =
+      .ok (a.ranges.outputOffset.toNat, a.ranges.outputSize.toNat)
+
+theorem eval_direct (oracle : Oracle) (s : Contract.Interaction.State) (a : Arguments)
+    (reply : Contract.Interaction.CallResponse) (zero : a.value = 0) (memory : Materializes a)
+    (funded : Contract.Interaction.Calls.funded oracle s.context.depth (directRequest s a) s.world = .ok reply) :
+    Contract.Interaction.external oracle s (directKind a) (directOperands a) true =
+      .ok (if reply.success then 1 else 0,
+        s.callResponse (directKind a) reply a.ranges.outputOffset.toNat a.ranges.outputSize.toNat) := by
+  obtain ⟨input, output⟩ := memory
+  cases static : a.isStatic <;>
+    simp [directRequest, directKind, static, zero] at funded <;>
+    simp [Contract.Interaction.external, directKind, directOperands, static, zero, input, output,
+      Bind.bind, Pure.pure, Except.bind, Except.pure, funded]
+
 end Contract.Evm.MessageOpcode

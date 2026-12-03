@@ -254,11 +254,11 @@ def State.callRequest (s : State) (kind : CallKind) (gas target value : Word)
   readOnly := kind == .staticcall || s.context.readOnly, origin := s.context.origin,
   gasPrice := s.context.gasPrice, baseFee := s.context.baseFee }
 
-/-- Ordinary read-only calls use STATICCALL kind. Delegated read-only calls keep
-their opcode identity, so their independent frame flag controls world commit. -/
+/-- The opcode kind and inherited static flag are independent. A read-only
+    caller can receive returndata but cannot commit a changed foreign world. -/
 def State.callResponse (s : State) (kind : CallKind) (response : CallResponse)
     (start count : Nat) : State :=
-  { s with world := if response.success && (kind == .call || (kind == .delegatecall && !s.context.readOnly))
+  { s with world := if response.success && (kind != .staticcall && !s.context.readOnly)
                      then response.world else s.world
            memory := s.memory.write start (response.output.take count)
            returndata := response.output }
@@ -272,7 +272,6 @@ def external (oracle : Oracle) (s : State) (kind : CallKind) (args : List Word)
     let (offset, size) ← materialize offset size
     let (outOffset, outSize) ← materialize outOffset outSize
     if s.context.readOnly && value != 0 then throw .exceptionalHalt
-    let kind := if s.context.readOnly && kind == .call then CallKind.staticcall else kind
     let request := s.callRequest kind gas target value offset size
     let response ← if funded then Calls.funded oracle s.context.depth request s.world
       else pure (oracle request s.world)

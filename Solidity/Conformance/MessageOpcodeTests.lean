@@ -198,6 +198,18 @@ example (s : Contract.Interaction.State) (b : MessageCall.Budget) (reached : Acc
     (writable : s.context.readOnly = false) :
     AdmissibleReply .call s b (.returned reached [] b.entered) := by
   exact ⟨Nat.le_refl _, fits, by simp [writable]⟩
+-- The observer distinguishes the actual CALL from STATICCALL in the same
+-- read-only context. A hostile returned world cannot commit in either case.
+private def reportKind : Contract.Interaction.Oracle := fun q w =>
+  ⟨true, {w with storage := fun _ _ => 99}, [if q.kind == .call && q.readOnly then 1 else 0]⟩
+private def readOnlyState : Contract.Interaction.State := {context := {readOnly := true}}
+private def projectReply (r : Except Contract.Interaction.Fault (Contract.Interaction.Word × Contract.Interaction.State)) :=
+  r.toOption.map fun (success, s) => (success, s.returndata, s.world.storage 0 0)
+example : projectReply (Contract.Interaction.external reportKind readOnlyState .call [100,33,0,0,0,0,0] true) =
+    some (1, [1], 0) := rfl
+example : projectReply (Contract.Interaction.external reportKind readOnlyState .staticcall [100,33,0,0,0,0] true) =
+    some (1, [0], 0) := rfl
+example : (Contract.Interaction.external reportKind readOnlyState .call [100,33,1,0,0,0,0] true).toOption.isNone := rfl
 end ExternalEnvironment
 
 namespace OrderedActions
