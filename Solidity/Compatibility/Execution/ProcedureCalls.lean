@@ -61,6 +61,6 @@ theorem invoke_procedure (backend : Backend σ Keys) (registry : Registry) (tabl
     (by simpa only [signature, typesList_ofList] using prepared)
     bound initialized
   apply next_reaches (choice := 0)
-  simpa only [Machine.transition, Machine.apply, Datum.asAtom, calleeState] using enters
+  simpa only [Machine.transition, Machine.apply, Datum.asAtom, calleeState] using! enters
 
 end Solidity.Execution.Compatibility

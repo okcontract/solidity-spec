@@ -79,8 +79,7 @@ theorem update_primitive_progress (config : Config Unit EmptyKey)
       refine ⟨(context.replace_state stateRep invocation).value ?_,by trivial,?_⟩
       · have typed : result.type = type := resultType.trans oldType
         simpa only [typed] using DatumRep.atom (resultRep.extend invocation (fun _ member => member))
-      · dsimp
-        omega
+      · omega
   · simpa only [failed,Bind.bind,Except.bind,PrimitiveRep] using sourceFailure
 
 theorem update_progress

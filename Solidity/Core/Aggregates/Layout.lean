@@ -83,7 +83,7 @@ theorem StoragePosition.advance_extent (here : StoragePosition) (bytes slots : N
   next packed =>
     have nonzero : here.byte.val + bytes ≠ 0 := by omega
     change here.slot + (if here.byte.val + bytes = 0 then 0 else 1) = here.slot + slots
-    rw [if_neg nonzero, packed.1]
+    rw [ite_eq_right nonzero, packed.1]
   next => simp [endSlot]
 
 theorem StoragePosition.advance_progress (here : StoragePosition) (bytes slots : Nat)

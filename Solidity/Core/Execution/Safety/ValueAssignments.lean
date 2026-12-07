@@ -78,7 +78,7 @@ theorem value_commitOld_progress
         ⟨.value datum,.commitOld destination code old :: stack,state,entry⟩) := by
   obtain ⟨right,rfl,rightType,_⟩ := right.atom_of_supported (.inl rightSupport)
   apply primitive_step
-  simpa only [Machine.transition,token,Bool.not_true,Datum.asAtom,Bind.bind,Except.bind,Pure.pure,Except.pure] using
+  simpa only [Machine.transition,token,Bool.not_true,Datum.asAtom,Bind.bind,Except.bind,Pure.pure,Except.pure] using!
     compound_written_progress _ context target target.ready oldType rightType leftSupport rightSupport allowed
 
 theorem ArgumentsReady.single (ready : ArgumentsReady registry sources [target]) :

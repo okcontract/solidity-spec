@@ -3,7 +3,7 @@
 Solidity Spec is an executable formal model of Solidity in Lean.
 It follows our work on [oksolc](https://github.com/okcontract/oksolc)'s compiler verification.
 
-This standalone Lean 4.29.0 package targets **Solidity 0.8.36**, reference
+This standalone Lean 4.36.0 package targets **Solidity 0.8.36**, reference
 compiler **0.8.36+commit.8a079791**, and **Cancun**. `target.json` and
 `Solidity/Target.lean` record the pin; an accepted pragma does not select a
 different semantics. Compiler compatibility is scoped to **`viaIR: true`**,
@@ -51,7 +51,7 @@ make replay
 workers. `make replay` also checks selected theorem statements, transitive axioms
 and definition-source identities, then freshly rechecks the foundation, pilot
 and scalar machine proof closures, one at a time. Set `JOBS` to change build
-parallelism. For an explicit installation, prepend the Lean 4.29.0 `bin`
+parallelism. For an explicit installation, prepend the Lean 4.36.0 `bin`
 directory to `PATH` so Lake and the kernel checker share the same toolchain. The package uses Lean's bundled `Std` and has no external Lean
 package dependencies. The manifest checks require Python 3's standard library;
 no Zig compiler is required.

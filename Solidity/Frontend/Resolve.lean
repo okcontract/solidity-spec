@@ -50,7 +50,7 @@ theorem resolveName_sound (scope : Scope) (name : String) (expected : Ty)
           cases h
           exact .here
         · simp [resolveName, ht] at h
-      · simp only [resolveName, if_neg hn] at h
+      · simp only [resolveName, ite_eq_right hn] at h
         cases hr : resolveName rest name expected with
         | error error => simp [hr] at h <;> cases h
         | ok found =>

@@ -23,6 +23,14 @@ The [paper](paper/solidity-semantics.pdf) states the kernel trust assumptions,
 source/artifact-binding conditions and scope of the formalization. Source
 syntax, model execution and exact artifact preservation are distinct contracts.
 
+The closed effect proofs pair two exact Solidity function bodies with resolved
+effect-machine programs. Both pass program and function admission. From an
+empty initial world the loop can return five. Aliased memory permits both a
+checked overflow and a return of 2^255 under the source operand-order rules.
+Each result includes the final observable world. A compiler client must bind
+its submitted source bytes to the paired body and its artifact outcome to a
+permitted execution. [Closed effect proofs](Solidity/Conformance/ClosedEffects.lean)
+
 ## Outcomes and observations
 
 `Halt` distinguishes returned bytes, reverted bytes and EVM exceptional halt.
@@ -84,6 +92,46 @@ and final message outcome. Whole-transaction equivalence is outside this profile
 cleared at transaction completion, including failure, never on a successful
 nested return. `transaction_transient_cleared` states the clear operation.
 
+`Contract.Evm.MessageCall` models the Cancun CALL prelude after stack and
+memory-range decoding. The `admitRanges` entry computes both memory expansions from the decoded word
+ranges and the current memory size. The caller supplies account warmth, liveness,
+depth and available balance. A successful quote records the
+parent's reserved gas and the child's allowance including any value stipend.
+For a zero-value CALL at admitted depth, `admits_budget` gives a sufficient
+initial gas allocation for any word-sized child allowance and any finite
+parent continuation budget. The resume rules consume the post-warming, pre-transfer snapshot. They commit
+a returning child's state, restore that snapshot on revert or exception, and
+propagate unsupported execution, exhausted proof fuel and invalid gas reports.
+The nested rule lets the caller observe a child's committed effects before the
+caller itself reverts. Its installed-code adapter runs `Stateful.executeCall`
+on the code in the world at the selected address. The CALL, STATICCALL and DELEGATECALL transition in `MessageOpcode.step` decodes the parent stack
+at its current program counter, computes the cold or warm cost and forwards the
+result to an arbitrary child scheduler. Its installed-code interpreter
+`executeMessage` enters the target account and shares committed storage and
+access sets across subsequent calls. It distinguishes exceptional halt, exhausted
+fuel and unsupported opcodes or precompiles. Its starting state assumes an
+admitted transaction after intrinsic gas. Opcode agreement with the full Cancun
+reference and unbounded termination remain open.
+[EIP-211 returndata](https://eips.ethereum.org/EIPS/eip-211) · [EIP-2929 access sets](https://eips.ethereum.org/EIPS/eip-2929)
+[Reference gas calculation](references/execution-specs/src/ethereum/forks/cancun/vm/gas.py) ·
+[Reference CALL](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/system.py)
+
+DELEGATECALL loads the library bytes from the code account and executes them
+in the enclosing storage and address context. It preserves the original caller,
+value and static flag, warms the code account, and enters with no second value
+transfer. Each frame keeps its executing image across recursive calls.
+`createMessage` runs initcode with empty calldata from an admitted fresh
+account, then applies the Cancun code-deposit charge, size and prefix checks.
+It publishes constructor storage and runtime code together on success. The
+enclosing scheduler supplies address derivation, creator nonce, funds, depth
+and the post-warming snapshot. For a top-level creation transaction, admission
+checks the initcode length and deducts two gas per 32-byte word before this
+frame. An exceptional deposit discards the staged account, including constructor
+storage writes. [Delegate message context](https://eips.ethereum.org/EIPS/eip-7) ·
+[Contract nonce](https://eips.ethereum.org/EIPS/eip-161) ·
+[Rejected runtime prefix](https://eips.ethereum.org/EIPS/eip-3541) ·
+[Initcode admission](https://eips.ethereum.org/EIPS/eip-3860) · [Reference call and creation instructions](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/system.py) · [Reference code deposit](references/execution-specs/src/ethereum/forks/cancun/vm/interpreter.py)
+
 ## Environment contract
 
 A theorem must quantify over the same explicit, valid context on both sides:
@@ -96,6 +144,52 @@ nonces 64-bit bounds and addresses 160-bit bounds. Depth starts within the EVM
 limit, gas is nonnegative and within the transaction/block allocation, and
 value transfer must not invent balances or overflow them. Static propagation,
 call ownership and creation collisions are execution rules, not caller wishes.
+
+The pure frame interpreter also has separate Shanghai, Cancun, Prague and
+Osaka opcode tables. It distinguishes an unassigned opcode's exceptional halt
+from an assigned instruction outside its interpreter. The four tables are
+checked over all 256 bytes against execution-specs revision
+`a7dbafac0c0ec82e7b2e20959cc7c00ce958442a`. The shared arithmetic,
+stack, jump, environment, memory, copy, return and revert instructions use
+the same handler bodies and gas tiers. Prague's buffer reader explicitly
+converts the sliced bytes to bytes before zero-padding. The frame theorems
+assume transaction admission and an effective executing code image, including
+any fork-specific delegation lookup. They concern VM gas after intrinsic
+deductions. Transaction fees, calldata floors, blob costs and settlement
+remain with the enclosing transaction specification.
+[Execution specifications](https://github.com/ethereum/execution-specs/tree/a7dbafac0c0ec82e7b2e20959cc7c00ce958442a/src/ethereum/forks)
+
+The message interpreter carries transient storage in the frame snapshot.
+A new transaction clears it. TLOAD and TSTORE charge 100 gas, and TSTORE
+faults in static execution. Delegation retains the caller's storage owner.
+A reverted child restores transient writes together with its other frame
+effects. [EIP-1153](https://eips.ethereum.org/EIPS/eip-1153)
+
+The read-only byte interpreter executes CALLDATACOPY as well as CODECOPY.
+Both charge the base, per-word and memory-expansion costs. Each selects its
+own input buffer and writes zero beyond the end of that buffer.
+[Reference instructions](references/execution-specs/src/ethereum/forks/cancun/vm/instructions/environment.py)
+
+BALANCE, EXTCODESIZE and EXTCODEHASH take the low 160 bits of the operand.
+The interpreter charges 2,600 gas for a cold account and 100 for a warm one,
+then carries the updated access set in the frame snapshot. It checks the
+representation bounds of the account fields before converting them. An empty
+account has a zero code hash. A funded account with empty code has the Keccak
+hash of the empty byte string. [EIP-1052](https://eips.ethereum.org/EIPS/eip-1052)
+and [EIP-2929](https://eips.ethereum.org/EIPS/eip-2929).
+
+A checked prefix of ordinary message-frame instructions records each GAS value
+after its own charge. The continuation theorem resumes from the complete parent
+state with the exact remaining gas and interpreter fuel. A call, halt, failed
+guard or unsupported instruction ends prefix admission.
+
+At a funded zero-value CALL or STATICCALL, a fixed source oracle and target
+scheduler can represent arbitrary foreign code, including reentry. Their child
+request must agree on caller, code and storage address, input, value, depth,
+gas and inherited read-only mode. Successful read-only execution preserves
+the world. Revert and exceptional halt discard even arbitrary speculative
+writes. The parent retains the returned gas, success bit, full returndata and
+the portion copied into its memory. Resource exhaustion supplies no response.
 
 The chain supplies an authenticated header/history and an admitted transaction.
 The header/transaction pair must satisfy Cancun's fork/admission rules in the
@@ -110,6 +204,17 @@ or satisfies a named, quantified context contract. An arbitrary callback is
 conditional reasoning, not closed Solidity semantics.
 
 ## Refinement obligation
+
+The ordered message observer records admitted child entries, their nested
+actions and terminal exits before continuing in the caller. Calls made inside
+a later-reverted frame remain observable. An unsupported instruction or
+exhausted execution cannot yield a completed observation.
+
+The funded source evaluator passes both the original call kind and the inherited
+read-only flag to the oracle. A zero-value CALL inside a static parent therefore
+retains its CALL identity, and neither it nor STATICCALL can commit foreign
+writes. The instruction correspondence includes the actual source evaluator
+when its input and output memory ranges materialize. [EIP-214](https://eips.ethereum.org/EIPS/eip-214)
 
 For an admitted source bundle/settings, exact bound creation/runtime artifact,
 related initial representations and an admissible environment/profile, every
@@ -128,3 +233,13 @@ termination or infinite-trace claim. Full transaction settlement, consensus,
 networking and cryptographic security are outside this profile. Cryptographic
 functions still require concrete functional meanings; Keccak injectivity is
 not assumed.
+
+### Unused internal functions
+
+`Contract.Interaction.FunctionPruning.prune` permits deleting internal functions
+when every call from the entry block and every retained helper refers to a kept
+name. The check follows both branches, loop bodies and loop post blocks.
+For each fuel, initial state and external oracle, the two executions have the
+same result, including effects, abrupt control, errors and resource exhaustion.
+A compiler client must establish the retained declarations and the use condition
+for its actual input.

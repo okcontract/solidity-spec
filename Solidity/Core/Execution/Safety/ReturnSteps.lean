@@ -36,7 +36,7 @@ theorem collectResults_total (represented : StateRep program objects environment
       obtain ⟨data,read,rep⟩ := return_cell_value represented (returnCells binder (by simp))
       obtain ⟨values,collected,packet⟩ := ih (fun next member => returnCells next (by simp [member]))
       refine ⟨.atom ⟨binder.type,data⟩ :: values,?_,.cons (.atom rep) packet⟩
-      simpa only [Machine.collectResults,List.mapM_cons,read,Bind.bind,Except.bind,Pure.pure,Except.pure] using
+      simpa only [Machine.collectResults,List.mapM_cons,read,Bind.bind,Except.bind,Pure.pure,Except.pure] using!
         congrArg (fun result : Aggregates.Result Packet => result.map (.atom ⟨binder.type,data⟩ :: ·)) collected
 
 theorem return_packet_type (returns : List Binder) :

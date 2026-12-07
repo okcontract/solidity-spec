@@ -45,21 +45,21 @@ theorem dispatch (sources : List α) (code : List UInt8) (steps : Nat)
       Contract.Evm.run code input steps {} = .finished cost (outcome selector method sources input) := by
   intro input sized
   by_cases header : input.calldata.length < 4
-  · simpa only [outcome, if_pos header] using short input sized header
+  · simpa only [outcome, ite_eq_left header] using short input sized header
   · cases found : select selector sources input with
     | none =>
       have absent := List.find?_eq_none.mp found
       have rejected : ∀ source ∈ sources,
           loadWord input.calldata 0 >>> 224 ≠ BitVec.ofNat 256 (selector source) := by
         simpa only [decide_eq_true_eq] using absent
-      simpa only [outcome, if_neg header, found] using
+      simpa only [outcome, ite_eq_right header, found] using
         unknown input sized (Nat.le_of_not_gt header) rejected
     | some source =>
       have member := List.mem_of_find?_eq_some found
       have matched := List.find?_some found
       have matched : loadWord input.calldata 0 >>> 224 = BitVec.ofNat 256 (selector source) := by
         simpa only [decide_eq_true_eq] using matched
-      simpa only [outcome, if_neg header, found] using
+      simpa only [outcome, ite_eq_right header, found] using
         selected source member input sized (Nat.le_of_not_gt header) matched
 
 theorem metered (sources : List α) (code : List UInt8) (input : Input) (steps cost : Nat)

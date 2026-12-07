@@ -6,5 +6,5 @@
   "viaIR": true,
   "optimizerRuns": 200,
   "optimizerEnabled": [false, true],
-  "leanVersion": "4.29.0"
+  "leanVersion": "4.36.0"
 }

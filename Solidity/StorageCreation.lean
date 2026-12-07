@@ -51,7 +51,7 @@ theorem frame (initial : Input → Outcome)
   refine ⟨_, checked, rfl, ?_⟩
   intro fuel gas enough
   unfold Stateful.executeCreation
-  rw [if_pos initSize, Stateful.creation_projected,
+  rw [ite_eq_left initSize, Stateful.creation_projected,
     metered _ creation input ⟨transaction.original ctx.self, false⟩ state steps checked fuel gas enough]
   rfl
 

@@ -282,7 +282,7 @@ theorem openCell_other (opened : openCell declare locals binder = .ok after) (di
     after.find other = locals.find other := by
   cases declare with
   | false => cases opened; rfl
-  | true => exact Locals.declare_frames_other (value := none) different (by simpa only [openCell] using opened)
+  | true => exact Locals.declare_frames_other (value := none) different (by simpa only [openCell] using! opened)
 
 inductive Transferred (registry : Registry) (fuel : Nat) (declare : Bool) :
     MachineState σ → List Binder → Packet → List (Binder × Value) → MachineState σ → Prop where

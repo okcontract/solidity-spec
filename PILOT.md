@@ -51,7 +51,7 @@ From the package root, check the pilot and foundation theorem contracts together
 
 ```sh
 python3 scripts/check_theorems.py \
-  --lean-bin /path/to/lean-4.29.0/bin \
+  --lean-bin /path/to/lean-4.36.0/bin \
   --output /private/tmp/new-semantics-theorem-audit
 ```
 

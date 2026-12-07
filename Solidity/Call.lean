@@ -74,10 +74,10 @@ def outcome (source : Source) (input : Input) : Halt :=
   if Accepts source input then source.result input else .reverted []
 
 theorem outcome_accepts (source : Source) (input : Input) (accepted : Accepts source input) :
-    outcome source input = source.result input := if_pos accepted
+    outcome source input = source.result input := ite_eq_left accepted
 
 theorem outcome_rejects (source : Source) (input : Input) (rejected : ¬Accepts source input) :
-    outcome source input = .reverted [] := if_neg rejected
+    outcome source input = .reverted [] := ite_eq_right rejected
 
 def observation (source : Source) (input : Input) (world : World) (ctx : Contract.Context) (cost gas : Nat) : Observation :=
   if cost ≤ gas then

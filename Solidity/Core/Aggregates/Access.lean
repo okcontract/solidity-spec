@@ -62,7 +62,7 @@ theorem checkGuard_history_rejected {heap : Heap} {region : Region} {guard : Ref
     (different : heap.historyEpoch region ≠ guard.historyEpoch) :
     checkGuard heap region guard =
       .error (.invalidContext "storage reference lifetime history invalidated by raw transition") := by
-  simp [checkGuard, different, Bind.bind, Except.bind]
+  simp [checkGuard, different, Bind.bind, Except.bind] <;> rfl
 
 theorem checkGuards_head_error {heap : Heap} {reference : Reference} {guard : ReferenceGuard}
     {rest : List ReferenceGuard} {failure : Failure}
@@ -451,7 +451,7 @@ theorem index_out_of_bounds (registry : Registry) (fuel : Nat) (heap : Heap)
     (sized : sourceLength registry fuel heap place = .ok count)
     (outside : count ≤ index) :
     Access.index registry fuel heap place index = .error (.panic 0x32) := by
-  simp [Access.index, sized, bind, Except.bind, outside]
+  simp [Access.index, sized, bind, Except.bind, outside] <;> rfl
 
 theorem transient_aggregate_rejected (heap : Heap) (type : SType) (account : BitVec 160)
     (reference : Reference) (aggregate : referenceLocation type = some location)

@@ -119,24 +119,24 @@ theorem dispatch (source : ContractSource) (code : List UInt8) (steps : Nat)
     TracePreserves source code steps := by
   intro input sized state env
   by_cases noData : input.calldata.length = 0
-  · simpa only [outcome, if_pos noData] using empty input sized noData state env
+  · simpa only [outcome, ite_eq_left noData] using empty input sized noData state env
   have nonempty : 0 < input.calldata.length := Nat.pos_of_ne_zero noData
   by_cases header : input.calldata.length < 4
-  · simpa only [outcome, if_neg noData, if_pos header] using short input sized nonempty header state env
+  · simpa only [outcome, ite_eq_right noData, ite_eq_left header] using short input sized nonempty header state env
   · cases found : select source input with
     | none =>
       have absent := List.find?_eq_none.mp found
       have rejected : ∀ function ∈ source.functions,
           loadWord input.calldata 0 >>> 224 ≠ BitVec.ofNat 256 function.call.selector := by
         simpa only [decide_eq_true_eq] using absent
-      simpa only [outcome, if_neg noData, if_neg header, found] using
+      simpa only [outcome, ite_eq_right noData, ite_eq_right header, found] using
         unknown input sized (Nat.le_of_not_gt header) rejected state env
     | some function =>
       have member := List.mem_of_find?_eq_some found
       have chosen := List.find?_some found
       have chosen : loadWord input.calldata 0 >>> 224 = BitVec.ofNat 256 function.call.selector := by
         simpa only [decide_eq_true_eq] using chosen
-      simpa only [outcome, if_neg noData, if_neg header, found] using
+      simpa only [outcome, ite_eq_right noData, ite_eq_right header, found] using
         selected function member input sized (Nat.le_of_not_gt header) chosen state env
 
 theorem selected (variables : Layout) (function : Function) (code : List UInt8) (steps : Nat)

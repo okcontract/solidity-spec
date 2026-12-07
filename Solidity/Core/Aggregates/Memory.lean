@@ -103,7 +103,7 @@ theorem initialHeap_frontier (execution : Contract.Interaction.State) (invocatio
 theorem initialHeap_allocationContext (execution : Contract.Interaction.State) (invocation : Nat) :
     validAllocationContext (initialHeap execution invocation) = true := by
   have mirror : (initialHeap execution invocation).execution.memory.read 64 32 = wordBytes 128 := by
-    simpa only [initialHeap, Contract.Interaction.wordBytes_length] using
+    simpa only [initialHeap, Contract.Interaction.wordBytes_length] using!
       Memory.read_write (fun _ => 0) 64 (wordBytes 128)
   simp only [validAllocationContext, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   exact ⟨⟨initialHeap_frontier execution invocation, by change 128 < 2^256; decide⟩, mirror⟩
@@ -164,7 +164,7 @@ theorem initialize_freePointer (heap : Heap) (size : Nat)
   unfold initializeBytes
   dsimp only
   rw [Memory.read_write_disjoint _ 64 32 heap.nextMemory _ (Or.inl (by omega))]
-  simpa only [Contract.Interaction.wordBytes_length] using
+  simpa only [Contract.Interaction.wordBytes_length] using!
     Memory.read_write heap.execution.memory 64
       (wordBytes (BitVec.ofNat 256 (heap.nextMemory + roundedSize size)))
 

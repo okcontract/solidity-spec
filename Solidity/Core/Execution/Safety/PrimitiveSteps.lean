@@ -25,8 +25,8 @@ theorem primitive_step
   | ok progress =>
       rw [changed] at represented
       cases progress with
-      | next after => simpa only [Machine.step,changed] using represented
-      | done result => simpa only [Machine.step,changed] using represented
+      | next after => simpa only [Machine.step,changed] using! represented
+      | done result => simpa only [Machine.step,changed] using! represented
       | suspended after => exact False.elim represented
 
 end Solidity.Execution.Safety

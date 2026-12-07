@@ -8,7 +8,7 @@ From this package, run:
 ```sh
 python3 scripts/check_conformance.py \
   --solc /path/to/solc-0.8.36 \
-  --lean-bin /path/to/lean-4.29.0/bin \
+  --lean-bin /path/to/lean-4.36.0/bin \
   --output /tmp/new-solidity-conformance-run
 ```
 

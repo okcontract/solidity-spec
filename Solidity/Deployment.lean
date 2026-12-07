@@ -43,7 +43,7 @@ theorem frame (creation runtime : List UInt8) (input : Input) (steps cost : Nat)
     (fuel gas : Nat) (enough : steps ≤ fuel) :
     executeCreation creation world ctx fresh input fuel gas =
       observation runtime world ctx input cost gas := by
-  simp only [executeCreation, if_pos initSize,
+  simp only [executeCreation, ite_eq_left initSize,
     metered creation runtime input steps cost trace fuel gas enough]
   by_cases funded : cost ≤ gas
   · by_cases value : input.value = 0#256

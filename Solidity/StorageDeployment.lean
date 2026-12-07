@@ -43,7 +43,7 @@ theorem creation_frame (creation runtime : List UInt8) (steps : Nat)
     Stateful.executeCreation creation world transaction ctx fresh input fuel gas =
       ⟨SolidityDeployment.observation runtime world ctx input cost gas, transaction⟩ := by
   unfold Stateful.executeCreation
-  rw [if_pos initSize, Stateful.creation_projected,
+  rw [ite_eq_left initSize, Stateful.creation_projected,
     metered_finished creation input ⟨transaction.original ctx.self, false⟩
       (Stateful.initial world transaction ctx.self) steps cost cost _ trace fuel gas enough]
   by_cases funded : cost ≤ gas

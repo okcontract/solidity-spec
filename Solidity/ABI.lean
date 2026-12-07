@@ -115,13 +115,13 @@ theorem Source.selected {α : Type} (source : Source) (input : Input)
   by_cases value : source.AcceptsValue input
   · by_cases full : 4 + 32 * source.parameters.length ≤ input.calldata.length
     · by_cases arguments : source.Arguments input
-      · rw [if_pos (show source.Accepts input from ⟨value, full, matched, arguments⟩)]
+      · rw [ite_eq_left (show source.Accepts input from ⟨value, full, matched, arguments⟩)]
         exact returned ⟨value, full, matched, arguments⟩
-      · rw [if_neg (fun accepted : source.Accepts input => arguments accepted.2.2.2)]
+      · rw [ite_eq_right (fun accepted : source.Accepts input => arguments accepted.2.2.2)]
         exact malformed value full arguments
-    · rw [if_neg (fun accepted : source.Accepts input => full accepted.2.1)]
+    · rw [ite_eq_right (fun accepted : source.Accepts input => full accepted.2.1)]
       exact truncated value (Nat.lt_of_not_ge full)
-  · rw [if_neg (fun accepted : source.Accepts input => value accepted.1)]
+  · rw [ite_eq_right (fun accepted : source.Accepts input => value accepted.1)]
     exact paid value
 
 /-- Bridge the existing expression ABI without changing its word-only scope. -/
@@ -148,6 +148,5 @@ def Source.ofFunction (source : SolidityFunction.Source) : Source :=
   simp only [Source.Accepts, ofFunction_arguments, and_true, ofFunction_selector]
   simp only [ofFunction, List.length_map, Source.AcceptsValue,
     SolidityCall.Accepts, SolidityCall.AcceptsValue, SolidityCall.AcceptsArguments]
-  rfl
 
 end Compiler.Validation.SolidityABI

@@ -223,13 +223,13 @@ theorem storageArrayCopy_iff {copy : StorageCopyCall} {child : CopyRelation} (la
     | scalars _ count _ _ _ _ _ _ _ _ _ length bounded reserved resized _ a b c d copied =>
         have chosen : ¬((storageBytes targetElement).isSome && decide (MemoryOps.maximumMemory < count)) = true := by simpa using bounded
         simp only [length, Bind.bind, Except.bind]
-        rw [if_neg chosen]
+        rw [ite_eq_right chosen]
         simp only [Pure.pure, Except.pure, reserved, resized, a, b, c, d]
         exact streamScalars_iff.mpr ⟨_, copied⟩
     | references _ count _ _ _ _ _ length bounded reserved resized _ a b copied =>
         have chosen : ¬((storageBytes targetElement).isSome && decide (MemoryOps.maximumMemory < count)) = true := by simpa using bounded
         simp only [length, Bind.bind, Except.bind]
-        rw [if_neg chosen]
+        rw [ite_eq_right chosen]
         simp only [Pure.pure, Except.pure, reserved, resized, a, b]
         exact (CopyFold.iff_foldlM _ (fun _ _ _ => arrayChild_iff law) _ _ _).mpr ⟨_, copied⟩
 
@@ -421,7 +421,7 @@ theorem copyStorage_iff (registry : Registry) (fuel : Nat) :
         · simp [reference, owner, address]
         · have notSelf : ¬(isReference source.type && sourceOwner == targetOwner &&
               source.reference.address == target.reference.address) = true := by simpa [Bool.and_eq_true, and_assoc] using apart
-          rw [if_neg notSelf]
+          rw [ite_eq_right notSelf]
           exact (storageCopyBody_iff ih (Or.inl ⟨_, targetRegion⟩)).mpr ⟨events, copied⟩
 
 theorem StorageArrayRule.trace

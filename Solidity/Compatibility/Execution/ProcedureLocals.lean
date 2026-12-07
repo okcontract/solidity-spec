@@ -86,6 +86,6 @@ theorem declareValue_single (backend : Backend σ Keys) (registry : Registry) (s
       after.external = state.external ∧ after.heap = state.heap ∧ after.mode = state.mode ∧
       after.materializationRemaining = state.materializationRemaining := by
   have result := declareValues_results backend registry state (Core.Env.cons value .nil) environment frame
-  simpa only [resultBinders, environmentPacket, Core.Env.append, List.length_nil, Nat.add_zero] using result
+  simpa only [resultBinders, environmentPacket, Core.Env.append, List.length_nil, Nat.add_zero] using! result
 
 end Solidity.Execution.Compatibility

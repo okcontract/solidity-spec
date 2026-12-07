@@ -314,8 +314,9 @@ theorem transient_scalar_only (registry : Registry) (fuel : Nat) (account : BitV
       cases fuel with
       | zero => cases admitted
       | succ remaining =>
-          simp [eligibleAt, eligibleFrom, sized, admitsReferences,
-            bind, Except.bind, pure, Except.pure] at admitted
+          by_cases formed : Static.wellFormed registry type <;>
+            simp [eligibleAt, eligibleFrom, sized, admitsReferences, formed,
+              bind, Except.bind, pure, Except.pure, throw] at admitted
 
 theorem storageAlias_requires_local (valid : TransferRule localBinding source destination .storageAlias) :
     localBinding = true := valid.1

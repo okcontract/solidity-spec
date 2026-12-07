@@ -62,6 +62,8 @@ import Solidity.Execution
 import Solidity.Execution.Proofs
 import Solidity.Execution.Safety
 import Solidity.Compatibility.Execution
+import Contract.Evm.MessageCreation
+import Contract.Evm.PureFork
 
 /-! Public entry point for the executable semantics and their proved
 connections to certificate models. The paper describes the supported domains

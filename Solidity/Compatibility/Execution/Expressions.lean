@@ -219,13 +219,13 @@ theorem expression_left (resolve : ∀ {type}, Ref type → Execution.Expr Keys)
       cases calculated : left.eval (read state.external state.locals) .leftFirst with
       | error bytes =>
           simp only [calculated] at tested
-          simpa [expression, Core.Expr.eval, calculated, lazyExpression] using
+          simpa [expression, Core.Expr.eval, calculated, lazyExpression] using!
             pure_lazy_error state false _ _ (Effects.failureOfBytes bytes) tested
       | ok choice =>
           simp only [calculated] at tested
           cases choice with
           | false =>
-              simpa [expression, Core.Expr.eval, calculated, lazyExpression] using
+              simpa [expression, Core.Expr.eval, calculated, lazyExpression] using!
                 pure_lazy_stop state false _ _ tested
           | true =>
               simpa [expression, Core.Expr.eval, calculated, lazyExpression] using
@@ -236,7 +236,7 @@ theorem expression_left (resolve : ∀ {type}, Ref type → Execution.Expr Keys)
       cases calculated : left.eval (read state.external state.locals) .leftFirst with
       | error bytes =>
           simp only [calculated] at tested
-          simpa [expression, Core.Expr.eval, calculated, lazyExpression] using
+          simpa [expression, Core.Expr.eval, calculated, lazyExpression] using!
             pure_lazy_error state true _ _ (Effects.failureOfBytes bytes) tested
       | ok choice =>
           simp only [calculated] at tested
@@ -245,7 +245,7 @@ theorem expression_left (resolve : ∀ {type}, Ref type → Execution.Expr Keys)
               simpa [expression, Core.Expr.eval, calculated, lazyExpression] using
                 pure_lazy_next state true _ _ tested (second state h)
           | true =>
-              simpa [expression, Core.Expr.eval, calculated, lazyExpression] using
+              simpa [expression, Core.Expr.eval, calculated, lazyExpression] using!
                 pure_lazy_stop state true _ _ tested
 
 theorem external_reads (store : Core.Store Ref Place State) (registry : Registry)

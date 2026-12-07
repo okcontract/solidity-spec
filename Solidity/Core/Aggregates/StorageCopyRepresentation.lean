@@ -384,7 +384,7 @@ theorem streamScalars_iff :
     cases derivation with
     | complete _ _ _ _ widths reserved read copied =>
         have admitted : ¬(sourceBytes = 0 ∨ targetBytes = 0 ∨ 32 < sourceBytes ∨ 32 < targetBytes) := by omega
-        simp only [if_neg admitted, Bind.bind, Except.bind, reserved, read,
+        simp only [ite_eq_right admitted, Bind.bind, Except.bind, reserved, read,
           (CopyFold.iff_foldlM _ (fun _ _ _ => storeWord_iff) _ _ _).mpr ⟨_, copied⟩, pure, Except.pure]
 
 inductive ByteSource where
@@ -540,14 +540,14 @@ theorem smallRead_iff :
     (if length = 0 then Except.ok 0 else source.reader heap 0 length) = .ok word ↔
     ∃ events, SmallRead source length heap events word := by
   by_cases empty : length = 0
-  · simp only [if_pos empty]
+  · simp only [ite_eq_left empty]
     constructor
     · intro same; cases same; exact ⟨[], .empty heap empty⟩
     · rintro ⟨_, read⟩
       cases read with
       | empty => rfl
       | read _ _ nonempty _ => exact False.elim (nonempty empty)
-  · simp only [if_neg empty]
+  · simp only [ite_eq_right empty]
     constructor
     · intro read
       obtain ⟨events, decoded⟩ := chunkRead_iff.mp read
@@ -637,7 +637,7 @@ theorem writeBytesFrom_iff : writeBytesFrom before budget target length source.r
     by_cases tooLong : StorageBytes.maximumCopyLength < length
     · simp [tooLong] at finished
     · have bounded : length ≤ StorageBytes.maximumCopyLength := by omega
-      simp only [if_neg tooLong] at finished
+      simp only [ite_eq_right tooLong] at finished
       cases loaded : StorageBytes.loadHeader before target with
       | error failure => simp [loaded] at finished
       | ok result =>
@@ -708,8 +708,8 @@ theorem writeBytesFrom_iff : writeBytesFrom before budget target length source.r
     | short _ _ _ _ _ _ _ _ bounded short loaded reserved cleared read stored =>
         have clearedBody := (byteCleanup_iff _).mpr ⟨_, cleared⟩
         have readBody := readShortWord_iff.mpr ⟨_, read⟩
-        simp only [if_neg (Nat.not_lt.mpr bounded), loadHeader_iff.mpr loaded,
-          Bind.bind, Except.bind, reserved, clearedBody, finishBytes, dif_pos short, readBody, stored, pure, Except.pure]
+        simp only [ite_eq_right (Nat.not_lt.mpr bounded), loadHeader_iff.mpr loaded,
+          Bind.bind, Except.bind, reserved, clearedBody, finishBytes, dite_eq_left short, readBody, stored, pure, Except.pure]
     | long cleaned payloadHeap _ _ _ _ _ _ bounded long loaded reserved cleared payload stored =>
         have clearedBody := (byteCleanup_iff _).mpr ⟨_, cleared⟩
         have copiedBody : (List.range (StorageBytes.slotCount length)).foldlM
@@ -718,8 +718,8 @@ theorem writeBytesFrom_iff : writeBytesFrom before budget target length source.r
               Slot.write heap target.region (StorageBytes.dataSlot target index) word) cleaned = .ok payloadHeap :=
           (bytePayload_iff _).mpr ⟨_, payload⟩
         simp only [Bind.bind, Except.bind] at copiedBody
-        simp only [if_neg (Nat.not_lt.mpr bounded), loadHeader_iff.mpr loaded,
-          Bind.bind, Except.bind, reserved, clearedBody, finishBytes, dif_neg (Nat.not_lt.mpr long), copiedBody, stored,
+        simp only [ite_eq_right (Nat.not_lt.mpr bounded), loadHeader_iff.mpr loaded,
+          Bind.bind, Except.bind, reserved, clearedBody, finishBytes, dite_eq_right (Nat.not_lt.mpr long), copiedBody, stored,
           pure, Except.pure]
 
 end Copy

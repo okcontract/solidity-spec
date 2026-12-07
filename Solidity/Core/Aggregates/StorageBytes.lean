@@ -56,9 +56,9 @@ theorem shortHeader_length (payload : BitVec 248) (length : Fin 32) :
   simp only [Access.byteLength, shortHeader_toNat]
   have even : (payload.toNat * 256 + 2 * length.val) % 2 = 0 := by omega
   have low : (payload.toNat * 256 + 2 * length.val) % 256 = 2 * length.val := by omega
-  rw [if_pos even, low]
+  rw [ite_eq_left even, low]
   have div : 2 * length.val / 2 = length.val := by omega
-  rw [div, if_pos lengthBound]
+  rw [div, ite_eq_left lengthBound]
 
 theorem longHeader_toNat (length : Nat) (bounded : length < 2^255) :
     (longHeader length).toNat = 2 * length + 1 := by
@@ -70,9 +70,9 @@ theorem longHeader_length (length : Nat) (long : 32 ≤ length) (bounded : lengt
     Access.byteLength (longHeader length) = .ok length := by
   simp only [Access.byteLength, longHeader_toNat length bounded]
   have odd : (2 * length + 1) % 2 ≠ 0 := by omega
-  rw [if_neg odd]
+  rw [ite_eq_right odd]
   have div : (2 * length + 1) / 2 = length := by omega
-  rw [div, if_pos long]
+  rw [div, ite_eq_left long]
 
 theorem encodeHeader_length (bytes : List UInt8) (bounded : bytes.length < 2^255) :
     Access.byteLength (encodeHeader bytes) = .ok bytes.length := by
@@ -261,7 +261,7 @@ theorem read_long (loaded : loadHeader heap reference = .ok (header, length))
         (wordBytes (heap.execution.world.storage (owner.setWidth 256)
           (dataSlot reference (index / 32))))[index % 32]!, budget - (length + 1)) := by
   simp only [read, loaded, bind_ok, reserve_sufficient _ _ enough,
-    if_neg (Nat.not_lt.mpr long), Slot.read, region]
+    ite_eq_right (Nat.not_lt.mpr long), Slot.read, region]
   simp [List.mapM_pure]
   rfl
 

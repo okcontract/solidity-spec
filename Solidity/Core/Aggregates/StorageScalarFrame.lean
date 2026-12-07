@@ -104,6 +104,6 @@ theorem readScalar_writeScalar_disjoint {readPlace writePlace : Place}
         simp only [readScalar, sized, readRegion, Nat.not_lt.mpr fits, ↓reduceIte,
           Slot.read, Bind.bind, Except.bind]
         rw [packet]
-      · simp [readScalar, sized, readRegion, Nat.lt_of_not_ge fits, Bind.bind, Except.bind]
+      · simp [readScalar, sized, readRegion, Nat.lt_of_not_ge fits, Bind.bind, Except.bind] <;> rfl
 
 end Solidity.Aggregates.Copy

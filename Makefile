@@ -9,14 +9,16 @@ check:
 
 manifest: check
 	python3 -m unittest discover -s scripts -p 'test_*.py'
-	python3 scripts/check_theorems.py $(if $(THEOREM_AUDIT_OUTPUT),--output "$(THEOREM_AUDIT_OUTPUT)")
+	LEAN_NUM_THREADS=$(JOBS) python3 scripts/check_theorems.py $(if $(THEOREM_AUDIT_OUTPUT),--output "$(THEOREM_AUDIT_OUTPUT)")
 
 replay: manifest
 	@set -e; for module in Solidity \
 		Solidity.Pilots.AliasCallRollbackResourceTests \
 		Solidity.Pilots.AliasCallRollbackGroupTests \
 		Solidity.Pilots.OrderAliasRollbackTests \
-		Solidity.Conformance.ScalarMachineTests; do \
+		Solidity.Conformance.ScalarMachineTests Solidity.Conformance.MessageCallTests \
+		Solidity.Conformance.MessageOpcodeTests Solidity.Conformance.ForkFrameTests \
+		Solidity.Conformance.ClosedEffects Solidity.Conformance.FunctionPruningTests; do \
 		echo "Replaying $$module"; \
 		LEAN_NUM_THREADS=1 $(LAKE) env leanchecker --fresh "$$module"; \
 	done

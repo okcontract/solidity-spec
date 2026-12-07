@@ -85,7 +85,7 @@ theorem select_iff (order : List Nat) (source selected : List α) :
         rw [allowed] at this
         cases this
   | true =>
-      simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Bind.bind, Except.bind, Pure.pure, Except.pure]
+      simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte, Pure.pure, Except.pure]
       change order.mapM (lookup source) = .ok selected ↔ Valid order source.length ∧ Selects source order selected
       rw [mapM_lookup_iff]
       exact ⟨fun entries => ⟨(valid_iff _ _).mp allowed, entries⟩, And.right⟩
